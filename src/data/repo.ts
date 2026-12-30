@@ -3,7 +3,7 @@ import { isDayKey } from '../domain/periods';
 import { dayKey } from '../domain/time';
 import type { Annotation, AnnotationKind, Ticket, WorkLog } from '../domain/types';
 import type { ScorecardDb } from './db';
-import { AS_OF, DATA_FIRST_DAY, DATA_LAST_DAY, generateSeed } from './seed';
+import { AS_OF, DATA_FIRST_DAY, DATA_LAST_DAY } from './window';
 
 export const SEED_VERSION = 1;
 
@@ -26,8 +26,16 @@ export const DEMO_DATASET: Dataset = {
   lastDay: DATA_LAST_DAY,
 };
 
-async function writeDemo(db: ScorecardDb): Promise<void> {
-  const seed = generateSeed();
+type Seed = ReturnType<typeof import('./seed').generateSeed>;
+
+/** The generator is only needed on first visit or reset, so it loads on demand, outside any transaction. */
+async function buildSeed(): Promise<Seed> {
+  const { generateSeed } = await import('./seed');
+  return generateSeed();
+}
+
+/** Writes the demo year. Must run inside a transaction and must not await anything but Dexie calls. */
+async function writeDemo(db: ScorecardDb, seed: Seed): Promise<void> {
   await Promise.all([db.tickets.clear(), db.workLogs.clear(), db.annotations.clear(), db.meta.clear()]);
   await db.tickets.bulkPut(seed.tickets);
   await db.workLogs.bulkPut(seed.workLogs);
@@ -39,19 +47,26 @@ async function writeDemo(db: ScorecardDb): Promise<void> {
   ]);
 }
 
-/** Seeds the demo data once. Safe when two tabs open at the same moment: the check runs inside the transaction. */
+/**
+ * Seeds the demo data once. Safe when two tabs open at the same moment: the version check is repeated
+ * inside the write transaction, so the second tab finds the data already there and writes nothing.
+ */
 export async function ensureSeeded(db: ScorecardDb): Promise<void> {
+  const v = await db.meta.get('seedVersion');
+  if (v?.value === SEED_VERSION) return;
+  const seed = await buildSeed();
   await db.transaction('rw', [db.tickets, db.workLogs, db.annotations, db.meta], async () => {
-    const v = await db.meta.get('seedVersion');
-    if (v?.value === SEED_VERSION) return;
-    await writeDemo(db);
+    const again = await db.meta.get('seedVersion');
+    if (again?.value === SEED_VERSION) return;
+    await writeDemo(db, seed);
   });
 }
 
 export async function resetDemo(db: ScorecardDb): Promise<void> {
+  const seed = await buildSeed();
   await db.transaction('rw', [db.tickets, db.workLogs, db.annotations, db.meta], async () => {
     const intro = await db.meta.get('introHidden');
-    await writeDemo(db);
+    await writeDemo(db, seed);
     if (intro) await db.meta.put(intro);
   });
 }

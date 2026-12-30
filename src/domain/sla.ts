@@ -203,3 +203,6 @@ export function describeTarget(p: Priority): string {
   const clock = t.clock === '24x7' ? 'around the clock' : 'clinic hours';
   return `respond ${fmt(t.respond)}, resolve ${fmt(t.resolve)} (${clock})`;
 }
+
+/** Share of tickets the desk aims to resolve inside SLA, per priority. Drawn as the goal line. */
+export const ATTAINMENT_GOAL = 90;

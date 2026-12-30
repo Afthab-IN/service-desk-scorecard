@@ -28,11 +28,9 @@ import {
   type IssueDef,
 } from './catalog';
 
-/** The demo covers calendar 2026 up to a snapshot taken at 17:30 Eastern on Wednesday 30 December. */
-export const DATA_FIRST_DAY = '2026-01-01';
-export const DATA_LAST_DAY = '2026-12-30';
-export const AS_OF = fromLocal(Date.UTC(2026, 11, 30, 17, 30));
-export const SEED = 20261230;
+import { AS_OF, DATA_FIRST_DAY, DATA_LAST_DAY, SEED } from './window';
+
+export { AS_OF, DATA_FIRST_DAY, DATA_LAST_DAY, SEED };
 
 export function demoCalendar(): ClinicCalendar {
   return cedarlineCalendar([2025, 2026, 2027]);
@@ -93,7 +91,7 @@ export function buildRoster(r: Rng): StaffMember[] {
           out.push({ name: AGENTS[out.filter((s) => s.department === 'IT').length]!.name, department, location });
           continue;
         }
-        let name = '';
+        let name: string;
         do name = `${r.pick(FIRST)} ${r.pick(LAST)}`;
         while (used.has(name));
         used.add(name);

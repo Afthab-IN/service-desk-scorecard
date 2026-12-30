@@ -183,7 +183,7 @@ export function clusterTickets(tickets: readonly Ticket[], opts: ClusterOptions 
     byCat.set(t.category, list);
     // Requests (new starters, leavers) all follow one workflow, so each request category is one group.
     if (CATEGORY_BY_ID[t.category].type === 'request') {
-      const w = list[0] ?? { category: t.category, members: [], freq: new Map(), signature: [] };
+      const w: Working = list[0] ?? { category: t.category, members: [], freq: new Map(), signature: [] };
       if (!list[0]) list.push(w);
       w.members.push(t);
       for (const x of toks) w.freq.set(x, (w.freq.get(x) ?? 0) + 1);

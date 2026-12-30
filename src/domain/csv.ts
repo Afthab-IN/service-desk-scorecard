@@ -11,7 +11,6 @@ import {
   type Channel,
   type Department,
   type Location,
-  type Priority,
   type ResolutionCode,
   type Ticket,
   type TicketEvent,

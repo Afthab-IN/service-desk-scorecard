@@ -1,14 +1,5 @@
 export type CategoryId =
-  | 'ehr'
-  | 'print'
-  | 'vpn'
-  | 'mfa'
-  | 'phone'
-  | 'starter'
-  | 'leaver'
-  | 'hardware'
-  | 'wifi'
-  | 'email';
+  'ehr' | 'print' | 'vpn' | 'mfa' | 'phone' | 'starter' | 'leaver' | 'hardware' | 'wifi' | 'email';
 
 export type TicketType = 'incident' | 'request';
 
@@ -114,13 +105,7 @@ export interface TicketEvent {
 }
 
 export type ResolutionCode =
-  | 'fixed'
-  | 'workaround'
-  | 'how-to'
-  | 'access-granted'
-  | 'replaced'
-  | 'fulfilled'
-  | 'no-fault';
+  'fixed' | 'workaround' | 'how-to' | 'access-granted' | 'replaced' | 'fulfilled' | 'no-fault';
 
 export const RESOLUTION_LABEL: Readonly<Record<ResolutionCode, string>> = {
   fixed: 'Fixed',

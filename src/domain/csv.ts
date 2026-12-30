@@ -27,7 +27,10 @@ export function csvCell(value: string | number | boolean | null | undefined): st
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-export function toCsv(header: readonly string[], rows: readonly (readonly (string | number | boolean | null)[])[]): string {
+export function toCsv(
+  header: readonly string[],
+  rows: readonly (readonly (string | number | boolean | null)[])[],
+): string {
   return [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
 
@@ -117,8 +120,10 @@ export function ticketsToCsv(tickets: readonly Ticket[]): string {
     const resolvedAll = t.events.filter((e) => e.type === 'resolved');
     const reopened = at('reopened');
     const lastResolved = resolvedAll[resolvedAll.length - 1]?.at ?? null;
-    const finalResolved = lastResolved !== null && (reopened === null || lastResolved > reopened) ? lastResolved : null;
-    const firstResponse = t.events.find((e) => e.by !== 'requester' && e.type !== 'created' && e.type !== 'reopened')?.at ?? null;
+    const finalResolved =
+      lastResolved !== null && (reopened === null || lastResolved > reopened) ? lastResolved : null;
+    const firstResponse =
+      t.events.find((e) => e.by !== 'requester' && e.type !== 'created' && e.type !== 'reopened')?.at ?? null;
     const waits: string[] = [];
     let open: number | null = null;
     for (const e of t.events) {
@@ -178,13 +183,20 @@ export function ticketsFromCsv(text: string, maxRows = 20_000): ImportResult {
   const col = new Map(header.map((h, i) => [h, i]));
   const required = ['id', 'title', 'category', 'priority', 'created'];
   const missing = required.filter((r) => !col.has(r));
-  if (missing.length) return { tickets: [], errors: [`Missing column${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}.`] };
+  if (missing.length)
+    return {
+      tickets: [],
+      errors: [`Missing column${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}.`],
+    };
   if (rows.length - 1 > maxRows) return { tickets: [], errors: [`Too many rows: the limit is ${maxRows}.`] };
 
   const tickets: Ticket[] = [];
   const seen = new Set<string>();
   const agentOptions = AGENTS.map((a) => ({ id: a.id, label: a.name }));
-  const resOptions = (Object.keys(RESOLUTION_LABEL) as ResolutionCode[]).map((k) => ({ id: k, label: RESOLUTION_LABEL[k] }));
+  const resOptions = (Object.keys(RESOLUTION_LABEL) as ResolutionCode[]).map((k) => ({
+    id: k,
+    label: RESOLUTION_LABEL[k],
+  }));
 
   rows.slice(1).forEach((r, i) => {
     const line = i + 2;
@@ -195,15 +207,24 @@ export function ticketsFromCsv(text: string, maxRows = 20_000): ImportResult {
     else if (seen.has(id)) problems.push(`duplicate id ${id}`);
     const title = get('title');
     if (!title) problems.push('no title');
-    const category = lookup<CategoryId>(get('category'), CATEGORIES.map((c) => ({ id: c.id, label: c.label })));
+    const category = lookup<CategoryId>(
+      get('category'),
+      CATEGORIES.map((c) => ({ id: c.id, label: c.label })),
+    );
     if (!category) problems.push(`unknown category "${get('category')}"`);
     const channel = get('channel') ? lookup<Channel>(get('channel'), CHANNELS) : 'email';
     if (!channel) problems.push(`unknown channel "${get('channel')}"`);
     const priority = PRIORITIES.find((p) => p === get('priority').toUpperCase()) ?? null;
     if (!priority) problems.push(`priority must be P1 to P4`);
-    const department = (DEPARTMENTS as readonly string[]).find((d) => d.toLowerCase() === get('department').toLowerCase()) ?? 'Clinical';
-    const location = (LOCATIONS as readonly string[]).find((d) => d.toLowerCase() === get('location').toLowerCase()) ?? 'Asheville';
-    const assignee = get('assignee') ? (lookup(get('assignee'), agentOptions) ?? get('assignee')) : AGENTS[0]!.id;
+    const department =
+      (DEPARTMENTS as readonly string[]).find((d) => d.toLowerCase() === get('department').toLowerCase()) ??
+      'Clinical';
+    const location =
+      (LOCATIONS as readonly string[]).find((d) => d.toLowerCase() === get('location').toLowerCase()) ??
+      'Asheville';
+    const assignee = get('assignee')
+      ? (lookup(get('assignee'), agentOptions) ?? get('assignee'))
+      : AGENTS[0]!.id;
 
     const time = (name: string): number | null | undefined => {
       const v = get(name);
@@ -223,7 +244,9 @@ export function ticketsFromCsv(text: string, maxRows = 20_000): ImportResult {
     const resolved = time('resolved');
 
     const waits: [number, number | null][] = [];
-    for (const part of get('waiting_periods').split(';').filter((s) => s.trim())) {
+    for (const part of get('waiting_periods')
+      .split(';')
+      .filter((s) => s.trim())) {
       const [a, b] = part.split('/');
       const s = parseLocal(a ?? '');
       const e = b && b.trim() ? parseLocal(b) : null;
@@ -252,7 +275,8 @@ export function ticketsFromCsv(text: string, maxRows = 20_000): ImportResult {
         events.push({ at: (rs ?? fr)!, type: 'resolved', by });
       }
       const sorted = [...events].sort((a, b) => a.at - b.at);
-      if (sorted.some((e, k) => e !== events[k] && e.at !== events[k]!.at)) problems.push('times are out of order');
+      if (sorted.some((e, k) => e !== events[k] && e.at !== events[k]!.at))
+        problems.push('times are out of order');
       if (events.some((e) => e.at < created)) problems.push('an event is before created');
     }
 
@@ -260,8 +284,11 @@ export function ticketsFromCsv(text: string, maxRows = 20_000): ImportResult {
     if (!Number.isInteger(contacts) || contacts < 0) problems.push('contacts must be a whole number');
     const work = get('work_minutes') ? Number(get('work_minutes')) : 15;
     if (!Number.isFinite(work) || work < 0) problems.push('work_minutes must be a number');
-    const resCode = get('resolution_code') ? lookup<ResolutionCode>(get('resolution_code'), resOptions) : null;
-    if (get('resolution_code') && !resCode) problems.push(`unknown resolution_code "${get('resolution_code')}"`);
+    const resCode = get('resolution_code')
+      ? lookup<ResolutionCode>(get('resolution_code'), resOptions)
+      : null;
+    if (get('resolution_code') && !resCode)
+      problems.push(`unknown resolution_code "${get('resolution_code')}"`);
 
     if (problems.length) {
       errors.push(`Line ${line}: ${problems.join('; ')}.`);
@@ -281,10 +308,13 @@ export function ticketsFromCsv(text: string, maxRows = 20_000): ImportResult {
       events,
       contacts,
       escalated: /^(yes|true|1)$/i.test(get('escalated')),
-      resolution: resCode ? { code: resCode, note: get('resolution_note') } : events.some((e) => e.type === 'resolved') ? { code: 'fixed', note: get('resolution_note') } : null,
+      resolution: resCode
+        ? { code: resCode, note: get('resolution_note') }
+        : events.some((e) => e.type === 'resolved')
+          ? { code: 'fixed', note: get('resolution_note') }
+          : null,
       workMinutes: work,
     });
   });
   return { tickets, errors };
 }
-

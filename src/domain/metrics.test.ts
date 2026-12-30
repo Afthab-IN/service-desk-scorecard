@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { allFacts, backlogAt, byCategory, departmentDemand, heatmap, openAt, scorecard, slaDecision, ticketFacts, weeklyTrend } from './metrics';
+import {
+  allFacts,
+  backlogAt,
+  byCategory,
+  departmentDemand,
+  heatmap,
+  openAt,
+  scorecard,
+  slaDecision,
+  ticketFacts,
+  weeklyTrend,
+} from './metrics';
 import { monthPeriod, previousPeriod, weekPeriod, yearPeriod } from './periods';
 import { DAY } from './time';
 import { at, cal, ticket } from './fixtures.test-helpers';
@@ -104,8 +115,14 @@ describe('SLA attainment cohort', () => {
   const facts = allFacts(cal, [met, lateResolved, openBreached, openFresh], ASOF);
 
   it('decides a met ticket when it is resolved and a breached one when it breaches', () => {
-    expect(slaDecision(facts[0]!.resolve, facts[0]!.lc.resolved)).toEqual({ at: at('2026-10-30 12:00'), met: true });
-    expect(slaDecision(facts[1]!.resolve, facts[1]!.lc.resolved)).toEqual({ at: at('2026-10-30 17:00'), met: false });
+    expect(slaDecision(facts[0]!.resolve, facts[0]!.lc.resolved)).toEqual({
+      at: at('2026-10-30 12:00'),
+      met: true,
+    });
+    expect(slaDecision(facts[1]!.resolve, facts[1]!.lc.resolved)).toEqual({
+      at: at('2026-10-30 17:00'),
+      met: false,
+    });
     expect(slaDecision(facts[3]!.resolve, facts[3]!.lc.resolved)).toBeNull();
   });
 

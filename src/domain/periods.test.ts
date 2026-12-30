@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { daysOf, monthPeriod, nextPeriod, overlapDays, parsePeriod, previousPeriod, quarterPeriod, weekPeriod, weeksBetween, yearPeriod } from './periods';
+import {
+  daysOf,
+  monthPeriod,
+  nextPeriod,
+  overlapDays,
+  parsePeriod,
+  previousPeriod,
+  quarterPeriod,
+  weekPeriod,
+  weeksBetween,
+  yearPeriod,
+} from './periods';
 import { at } from './fixtures.test-helpers';
 
 describe('periods', () => {
@@ -28,7 +39,13 @@ describe('periods', () => {
 
   it('lists days, weeks and overlap', () => {
     expect(daysOf(weekPeriod('2026-10-14'))).toHaveLength(7);
-    expect(weeksBetween('2026-01-01', '2026-01-31')).toEqual(['2025-12-29', '2026-01-05', '2026-01-12', '2026-01-19', '2026-01-26']);
+    expect(weeksBetween('2026-01-01', '2026-01-31')).toEqual([
+      '2025-12-29',
+      '2026-01-05',
+      '2026-01-12',
+      '2026-01-19',
+      '2026-01-26',
+    ]);
     expect(overlapDays(yearPeriod(2026), '2026-01-01', '2026-12-30')).toBe(364);
     expect(overlapDays(monthPeriod(2026, 3), '2026-01-01', '2026-12-30')).toBe(31);
     expect(overlapDays(monthPeriod(2027, 3), '2026-01-01', '2026-12-30')).toBe(0);

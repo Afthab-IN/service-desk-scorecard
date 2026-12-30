@@ -1,7 +1,16 @@
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ScorecardDb } from './db';
-import { addAnnotation, deleteAnnotation, ensureSeeded, importTickets, resetDemo, saveWorkLog, setIntroHidden, setPlan } from './repo';
+import {
+  addAnnotation,
+  deleteAnnotation,
+  ensureSeeded,
+  importTickets,
+  resetDemo,
+  saveWorkLog,
+  setIntroHidden,
+  setPlan,
+} from './repo';
 import { ticketsFromCsv } from '../domain/csv';
 
 let n = 0;
@@ -38,7 +47,10 @@ describe('repository', () => {
     const again = new ScorecardDb('persist');
     dbs.push(again);
     await ensureSeeded(again);
-    expect(await again.workLogs.get('ib:2026-10-14')).toMatchObject({ endpointItems: 4, items: ['Vendor call', 'Swapped a dock'] });
+    expect(await again.workLogs.get('ib:2026-10-14')).toMatchObject({
+      endpointItems: 4,
+      items: ['Vendor call', 'Swapped a dock'],
+    });
   });
 
   it('validates work logs and annotations', async () => {
@@ -71,7 +83,9 @@ describe('repository', () => {
     const db = fresh();
     await ensureSeeded(db);
     await setIntroHidden(db, true);
-    const { tickets } = ticketsFromCsv('id,title,category,priority,created,resolved\nX-1,Printer jammed,Printer and scanner,P3,2027-02-01 09:00,2027-02-01 10:00\n');
+    const { tickets } = ticketsFromCsv(
+      'id,title,category,priority,created,resolved\nX-1,Printer jammed,Printer and scanner,P3,2027-02-01 09:00,2027-02-01 10:00\n',
+    );
     const ds = await importTickets(db, tickets, 'export.csv');
     expect(ds).toMatchObject({ source: 'import', firstDay: '2027-02-01', lastDay: '2027-02-01' });
     expect(await db.tickets.count()).toBe(1);

@@ -33,11 +33,22 @@ function AddAnnotation() {
     <form className="filters" onSubmit={submit} aria-label="Add an annotation" noValidate>
       <label className="field">
         <span>Date</span>
-        <input type="date" value={day} min={dataset.firstDay} max={dataset.lastDay} onChange={(e) => setDay(e.target.value)} />
+        <input
+          type="date"
+          value={day}
+          min={dataset.firstDay}
+          max={dataset.lastDay}
+          onChange={(e) => setDay(e.target.value)}
+        />
       </label>
       <label className="field grow">
         <span>Label</span>
-        <input value={label} maxLength={60} placeholder="For example: new laptops for billing" onChange={(e) => setLabel(e.target.value)} />
+        <input
+          value={label}
+          maxLength={60}
+          placeholder="For example: new laptops for billing"
+          onChange={(e) => setLabel(e.target.value)}
+        />
       </label>
       <label className="field">
         <span>Kind</span>
@@ -83,7 +94,10 @@ export function Trends() {
 
   return (
     <>
-      <PageHead title="Trends" lede="How the year moved week by week, when tickets arrive and who raises them.">
+      <PageHead
+        title="Trends"
+        lede="How the year moved week by week, when tickets arrive and who raises them."
+      >
         <PeriodPicker {...pp} />
       </PageHead>
 
@@ -101,7 +115,14 @@ export function Trends() {
             </div>
           }
         >
-          <TrendChart points={weekly} primary={metric} annotations={annotations} highlight={period} goal={ATTAINMENT_GOAL} testId="trend-chart" />
+          <TrendChart
+            points={weekly}
+            primary={metric}
+            annotations={annotations}
+            highlight={period}
+            goal={ATTAINMENT_GOAL}
+            testId="trend-chart"
+          />
           <AnnotationList annotations={annotations} />
           <details className="mt">
             <summary>Show the numbers</summary>
@@ -136,7 +157,10 @@ export function Trends() {
           </details>
         </Panel>
 
-        <Panel title="Annotations" sub="Changes and events that explain the curve. They show on every trend chart and in the leadership reports.">
+        <Panel
+          title="Annotations"
+          sub="Changes and events that explain the curve. They show on every trend chart and in the leadership reports."
+        >
           <AnnotationList annotations={annotations}>
             {(a) => (
               <button
@@ -156,19 +180,30 @@ export function Trends() {
         </Panel>
 
         <div className="grid grid-3-1">
-          <Panel title="When tickets arrive" sub={`Created tickets by weekday and hour, Eastern, ${period.label}.`}>
+          <Panel
+            title="When tickets arrive"
+            sub={`Created tickets by weekday and hour, Eastern, ${period.label}.`}
+          >
             <Heatmap grid={grid} testId="heatmap" />
           </Panel>
           <Panel title="After-hours load" sub="Tickets created outside clinic hours, by month.">
             <BarList
               testId="after-hours"
-              items={months.map((m) => ({ key: m.key, label: m.label, value: m.count, note: fmtPct(m.pct, 0) }))}
+              items={months.map((m) => ({
+                key: m.key,
+                label: m.label,
+                value: m.count,
+                note: fmtPct(m.pct, 0),
+              }))}
             />
           </Panel>
         </div>
 
         <div className="grid grid-3-1">
-          <Panel title="Department demand" sub={`Tickets per person per 30 days shows which teams lean on the desk hardest. ${period.label}.`}>
+          <Panel
+            title="Department demand"
+            sub={`Tickets per person per 30 days shows which teams lean on the desk hardest. ${period.label}.`}
+          >
             <div className="table-wrap">
               <table data-testid="departments">
                 <thead>
@@ -189,7 +224,11 @@ export function Trends() {
                       <td className="num">{fmtNumber(d.count)}</td>
                       <td className="num">{d.perHeadPer30.toFixed(2)}</td>
                       <td className="num">{fmtPct(d.afterHoursPct, 0)}</td>
-                      <td>{d.topCategory ? `${CATEGORY_BY_ID[d.topCategory].label} (${d.topCategoryCount})` : 'None'}</td>
+                      <td>
+                        {d.topCategory
+                          ? `${CATEGORY_BY_ID[d.topCategory].label} (${d.topCategoryCount})`
+                          : 'None'}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -197,7 +236,14 @@ export function Trends() {
             </div>
           </Panel>
           <Panel title="Channels" sub={`How tickets came in, ${period.label}.`}>
-            <BarList items={channels.map((c) => ({ key: c.key, label: c.label, value: c.count, note: fmtPct(c.share, 0) }))} />
+            <BarList
+              items={channels.map((c) => ({
+                key: c.key,
+                label: c.label,
+                value: c.count,
+                note: fmtPct(c.share, 0),
+              }))}
+            />
           </Panel>
         </div>
       </div>

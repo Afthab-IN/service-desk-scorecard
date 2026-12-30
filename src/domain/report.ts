@@ -76,7 +76,12 @@ export type Verdict = 'better' | 'worse' | 'flat';
 export function verdict(k: Kpi): Verdict | null {
   if (k.value === null || k.previous === null) return null;
   const diff = k.value - k.previous;
-  const flat = k.format === 'pct' ? Math.abs(diff) <= 0.5 : k.previous === 0 ? diff === 0 : Math.abs(diff / k.previous) <= 0.03;
+  const flat =
+    k.format === 'pct'
+      ? Math.abs(diff) <= 0.5
+      : k.previous === 0
+        ? diff === 0
+        : Math.abs(diff / k.previous) <= 0.03;
   if (flat) return 'flat';
   const up = diff > 0;
   return up === (k.better === 'up') ? 'better' : 'worse';
@@ -110,16 +115,24 @@ export function highlights({ cur, prev, categories, prevLabel }: HighlightInput)
 
   if (prev && prev.created > 0) {
     const rel = ((cur.created - prev.created) / prev.created) * 100;
-    if (Math.abs(rel) < 2) out.push(`${fmtNumber(cur.created)} tickets came in, about the same as ${prevLabel} (${fmtNumber(prev.created)}).`);
+    if (Math.abs(rel) < 2)
+      out.push(
+        `${fmtNumber(cur.created)} tickets came in, about the same as ${prevLabel} (${fmtNumber(prev.created)}).`,
+      );
     else
       out.push(
         `${fmtNumber(cur.created)} tickets came in, ${rel > 0 ? 'up' : 'down'} ${Math.abs(rel).toFixed(0)}% on ${prevLabel} (${fmtNumber(prev.created)}).`,
       );
     const mover = [...categories]
       .filter((c) => Math.abs(c.count - c.previous) >= 5)
-      .sort((a, b) => Math.abs(b.count - b.previous) - Math.abs(a.count - a.previous) || a.label.localeCompare(b.label))[0];
+      .sort(
+        (a, b) =>
+          Math.abs(b.count - b.previous) - Math.abs(a.count - a.previous) || a.label.localeCompare(b.label),
+      )[0];
     if (mover)
-      out.push(`${mover.label} moved most: ${fmtNumber(mover.count)} tickets against ${fmtNumber(mover.previous)} in ${prevLabel}.`);
+      out.push(
+        `${mover.label} moved most: ${fmtNumber(mover.count)} tickets against ${fmtNumber(mover.previous)} in ${prevLabel}.`,
+      );
   } else {
     out.push(`${fmtNumber(cur.created)} tickets came in.`);
   }

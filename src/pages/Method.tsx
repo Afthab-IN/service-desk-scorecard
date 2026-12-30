@@ -47,11 +47,23 @@ function Definitions() {
       'Clinic hours',
       'Monday to Friday 8:00 to 18:00 and Saturday 8:00 to 12:00, Eastern, with US daylight saving handled. Closed Sundays and on the six clinic holidays. A holiday on a Sunday also closes the Monday after; one on a Saturday also closes the Friday before.',
     ],
-    ['Paused clock', 'The resolution clock stops while a ticket waits on the requester, and while it sits resolved before a reopen. Critical (P1) tickets use a 24 hour clock because the on-call phone is answered at night.'],
-    ['Median and 90th percentile', 'Over tickets resolved in the period, in clinic hours with pauses removed. Percentiles use linear interpolation between closest ranks (Hyndman and Fan type 7, the same as Excel PERCENTILE.INC and the NumPy default). The median is the 50th percentile.'],
-    ['First contact resolution', 'Resolved incidents fixed in one contact, with no escalation and no reopen. Service requests (new starters and leavers) are left out because they are never meant to close on first contact.'],
+    [
+      'Paused clock',
+      'The resolution clock stops while a ticket waits on the requester, and while it sits resolved before a reopen. Critical (P1) tickets use a 24 hour clock because the on-call phone is answered at night.',
+    ],
+    [
+      'Median and 90th percentile',
+      'Over tickets resolved in the period, in clinic hours with pauses removed. Percentiles use linear interpolation between closest ranks (Hyndman and Fan type 7, the same as Excel PERCENTILE.INC and the NumPy default). The median is the 50th percentile.',
+    ],
+    [
+      'First contact resolution',
+      'Resolved incidents fixed in one contact, with no escalation and no reopen. Service requests (new starters and leavers) are left out because they are never meant to close on first contact.',
+    ],
     ['Reopen rate', 'Of the tickets first resolved in the period, the share later reopened.'],
-    ['Backlog age', 'Tickets open at the end of the period (or now), bucketed by calendar days since they were logged.'],
+    [
+      'Backlog age',
+      'Tickets open at the end of the period (or now), bucketed by calendar days since they were logged.',
+    ],
     ['After hours', 'Tickets created outside clinic hours, holidays included.'],
     [
       'Recurring issues',
@@ -61,7 +73,10 @@ function Definitions() {
       'Hours saved',
       'Tickets a year x average hands-on minutes x the share the suggested fix usually removes: self-service 70%, scripted fix 80%, request workflow 50%, knowledge article 40%, problem record 30%. These are planning estimates, not promises.',
     ],
-    ['EOD Support', 'Tickets the person touched that day (a reply, a note, a request for information or a resolution), solved or not. Endpoint items and the other bullets come from the work log on the EOD page.'],
+    [
+      'EOD Support',
+      'Tickets the person touched that day (a reply, a note, a request for information or a resolution), solved or not. Endpoint items and the other bullets come from the work log on the EOD page.',
+    ],
   ];
   return (
     <dl className="facts wide">
@@ -103,7 +118,12 @@ export function Method() {
         (db) => importTickets(db, res.tickets, file.name),
         `Imported ${res.tickets.length} tickets from ${file.name}.${res.errors.length ? ` ${res.errors.length} rows were skipped.` : ''}`,
       );
-      if (ok) setErrors(res.errors.slice(0, 20).concat(res.errors.length > 20 ? [`And ${res.errors.length - 20} more.`] : []));
+      if (ok)
+        setErrors(
+          res.errors
+            .slice(0, 20)
+            .concat(res.errors.length > 20 ? [`And ${res.errors.length - 20} more.`] : []),
+        );
     } catch (err) {
       notify(`Could not read that file: ${err instanceof Error ? err.message : String(err)}`, 'error');
     } finally {
@@ -114,13 +134,20 @@ export function Method() {
   const exportJson = () =>
     download(
       'service-desk-scorecard.json',
-      JSON.stringify({ format: 'service-desk-scorecard', version: 1, dataset, plans, tickets, workLogs, annotations }, null, 2),
+      JSON.stringify(
+        { format: 'service-desk-scorecard', version: 1, dataset, plans, tickets, workLogs, annotations },
+        null,
+        2,
+      ),
       'application/json',
     );
 
   return (
     <>
-      <PageHead title="Method and data" lede="How each number is worked out, and how to bring your own tickets." />
+      <PageHead
+        title="Method and data"
+        lede="How each number is worked out, and how to bring your own tickets."
+      />
       <div className="stack">
         <Panel title="Definitions">
           <Definitions />
@@ -171,9 +198,16 @@ export function Method() {
           </Panel>
         </div>
 
-        <Panel title="Your data" sub={`Loaded: ${dataset.name}, ${tickets.length.toLocaleString('en-US')} tickets, snapshot ${stamp(dataset.asOf)} Eastern. Everything stays in this browser.`}>
+        <Panel
+          title="Your data"
+          sub={`Loaded: ${dataset.name}, ${tickets.length.toLocaleString('en-US')} tickets, snapshot ${stamp(dataset.asOf)} Eastern. Everything stays in this browser.`}
+        >
           <div className="page-tools">
-            <button type="button" className="btn" onClick={() => download('tickets.csv', ticketsToCsv(tickets))}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => download('tickets.csv', ticketsToCsv(tickets))}
+            >
               <DownloadSimpleIcon weight="bold" aria-hidden="true" />
               Export tickets CSV
             </button>
@@ -181,21 +215,40 @@ export function Method() {
               <DownloadSimpleIcon weight="bold" aria-hidden="true" />
               Export everything as JSON
             </button>
-            <button type="button" className="btn" onClick={() => download('ticket-template.csv', toCsv(TICKET_COLUMNS, [TEMPLATE_ROW]))}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => download('ticket-template.csv', toCsv(TICKET_COLUMNS, [TEMPLATE_ROW]))}
+            >
               <DownloadSimpleIcon weight="bold" aria-hidden="true" />
               CSV template
             </button>
-            <button type="button" className="btn btn-primary" onClick={() => fileRef.current?.click()} disabled={busy} aria-describedby="import-hint">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => fileRef.current?.click()}
+              disabled={busy}
+              aria-describedby="import-hint"
+            >
               <UploadSimpleIcon weight="bold" aria-hidden="true" />
               {busy ? 'Importing' : 'Import tickets CSV'}
             </button>
-            <input ref={fileRef} type="file" accept=".csv,text/csv" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={onFile} data-testid="import-input" />
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".csv,text/csv"
+              className="sr-only"
+              tabIndex={-1}
+              aria-hidden="true"
+              onChange={onFile}
+              data-testid="import-input"
+            />
             <ResetButton />
           </div>
           <p className="hint mt" id="import-hint">
-            Import replaces the tickets. Use the export columns (the template shows one row). Times are YYYY-MM-DD HH:MM Eastern; waiting
-            periods are start/end pairs separated by semicolons. Rows with problems are skipped and listed here. Work logs and annotations
-            are kept.
+            Import replaces the tickets. Use the export columns (the template shows one row). Times are
+            YYYY-MM-DD HH:MM Eastern; waiting periods are start/end pairs separated by semicolons. Rows with
+            problems are skipped and listed here. Work logs and annotations are kept.
           </p>
           {errors.length > 0 && (
             <div className="callout bad mt" role="alert" data-testid="import-errors">

@@ -32,7 +32,8 @@ describe('demo seed', () => {
 
   it('has a staff roster of 162 matching the headcount', () => {
     expect(seed.roster).toHaveLength(162);
-    for (const [dept, n] of Object.entries(HEADCOUNT)) expect(seed.roster.filter((s) => s.department === dept)).toHaveLength(n);
+    for (const [dept, n] of Object.entries(HEADCOUNT))
+      expect(seed.roster.filter((s) => s.department === dept)).toHaveLength(n);
   });
 
   it('spikes on Mondays', () => {
@@ -43,14 +44,17 @@ describe('demo seed', () => {
   });
 
   it('puts billing pressure on the last business days of the month', () => {
-    const billing = facts.filter((f) => f.ticket.department === 'Billing and Revenue Cycle' && f.ticket.category === 'ehr');
+    const billing = facts.filter(
+      (f) => f.ticket.department === 'Billing and Revenue Cycle' && f.ticket.category === 'ehr',
+    );
     const lateMonth = billing.filter((f) => Number(f.day.slice(8)) >= 26).length;
     const early = billing.filter((f) => Number(f.day.slice(8)) >= 6 && Number(f.day.slice(8)) <= 10).length;
     expect(lateMonth).toBeGreaterThan(early * 1.3);
   });
 
   it('brings new starter waves in January, June and September', () => {
-    const starters = (m: number) => facts.filter((f) => f.ticket.category === 'starter' && Number(f.day.slice(5, 7)) === m).length;
+    const starters = (m: number) =>
+      facts.filter((f) => f.ticket.category === 'starter' && Number(f.day.slice(5, 7)) === m).length;
     expect(starters(6)).toBeGreaterThan(starters(4) * 2);
     expect(starters(9)).toBeGreaterThan(starters(11) * 2);
   });
@@ -71,7 +75,8 @@ describe('demo seed', () => {
   });
 
   it('cuts MFA tickets after self-service reset goes live on 3 August', () => {
-    const mfa = (m: number) => facts.filter((f) => f.ticket.category === 'mfa' && Number(f.day.slice(5, 7)) === m).length;
+    const mfa = (m: number) =>
+      facts.filter((f) => f.ticket.category === 'mfa' && Number(f.day.slice(5, 7)) === m).length;
     expect(mfa(10) + mfa(11)).toBeLessThan((mfa(4) + mfa(5)) * 0.6);
   });
 
@@ -110,8 +115,12 @@ describe('demo seed', () => {
     }
     // Recall: the biggest planted issues land mostly in a single cluster.
     for (const key of ['scan-chart', 'print-queue', 'ehr-lock', 'mfa-phone', 'label-printer']) {
-      const ids = Object.entries(seed.issueOf).filter(([, k]) => k === key).map(([id]) => id);
-      const best = Math.max(...issues.map((c) => c.ticketIds.filter((id) => seed.issueOf[id] === key).length));
+      const ids = Object.entries(seed.issueOf)
+        .filter(([, k]) => k === key)
+        .map(([id]) => id);
+      const best = Math.max(
+        ...issues.map((c) => c.ticketIds.filter((id) => seed.issueOf[id] === key).length),
+      );
       expect(best / ids.length, key).toBeGreaterThanOrEqual(0.8);
     }
   });

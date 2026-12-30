@@ -5,7 +5,14 @@ import { useStore } from '../app/store';
 import { ticketsToCsv } from '../domain/csv';
 import { formatDuration } from '../domain/sla';
 import { stamp } from '../domain/time';
-import { CATEGORIES, CATEGORY_BY_ID, CHANNELS, DEPARTMENTS, PRIORITIES, type CategoryId } from '../domain/types';
+import {
+  CATEGORIES,
+  CATEGORY_BY_ID,
+  CHANNELS,
+  DEPARTMENTS,
+  PRIORITIES,
+  type CategoryId,
+} from '../domain/types';
 import { Empty, PageHead, PriorityPill, download } from '../ui/kit';
 
 const PAGE = 50;
@@ -55,7 +62,8 @@ export function Tickets() {
         if (state === 'breached' && f.resolve.state !== 'breached') return false;
         if (state === 'reopened' && !f.reopened) return false;
         if (state === 'after' && !f.afterHours) return false;
-        if (needle && !`${t.id} ${t.title} ${t.requester} ${t.location}`.toLowerCase().includes(needle)) return false;
+        if (needle && !`${t.id} ${t.title} ${t.requester} ${t.location}`.toLowerCase().includes(needle))
+          return false;
         return true;
       })
       .sort((a, b) => b.created - a.created);
@@ -68,21 +76,39 @@ export function Tickets() {
 
   return (
     <>
-      <PageHead title="Tickets" lede="Every ticket in the data set, newest first. Open one to see its timeline and how its SLA clock ran.">
+      <PageHead
+        title="Tickets"
+        lede="Every ticket in the data set, newest first. Open one to see its timeline and how its SLA clock ran."
+      >
         <button
           type="button"
           className="btn"
-          onClick={() => download(filtered ? 'tickets-filtered.csv' : 'tickets.csv', ticketsToCsv(rows.map((r) => r.ticket)))}
+          onClick={() =>
+            download(
+              filtered ? 'tickets-filtered.csv' : 'tickets.csv',
+              ticketsToCsv(rows.map((r) => r.ticket)),
+            )
+          }
         >
           <DownloadSimpleIcon weight="bold" aria-hidden="true" />
           Export {filtered ? `${rows.length} shown` : 'all'} as CSV
         </button>
       </PageHead>
 
-      <form className="filters" role="search" aria-label="Filter tickets" onSubmit={(e) => e.preventDefault()}>
+      <form
+        className="filters"
+        role="search"
+        aria-label="Filter tickets"
+        onSubmit={(e) => e.preventDefault()}
+      >
         <label className="field grow">
           <span>Search</span>
-          <input type="search" value={q} placeholder="Ticket, title, person or clinic" onChange={(e) => set('q', e.target.value)} />
+          <input
+            type="search"
+            value={q}
+            placeholder="Ticket, title, person or clinic"
+            onChange={(e) => set('q', e.target.value)}
+          />
         </label>
         <label className="field">
           <span>Category</span>
@@ -150,14 +176,20 @@ export function Tickets() {
           </select>
         </label>
         {filtered && (
-          <button type="button" className="btn" onClick={() => setParams(new URLSearchParams(), { replace: true })}>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setParams(new URLSearchParams(), { replace: true })}
+          >
             Clear filters
           </button>
         )}
       </form>
 
       <p className="hint" role="status">
-        {rows.length === 0 ? 'No tickets match.' : `${rows.length.toLocaleString('en-US')} ticket${rows.length === 1 ? '' : 's'}, page ${cur} of ${pages}.`}
+        {rows.length === 0
+          ? 'No tickets match.'
+          : `${rows.length.toLocaleString('en-US')} ticket${rows.length === 1 ? '' : 's'}, page ${cur} of ${pages}.`}
       </p>
 
       {rows.length === 0 ? (
@@ -207,13 +239,23 @@ export function Tickets() {
 
       {pages > 1 && (
         <nav className="pager" aria-label="Pages">
-          <button type="button" className="btn btn-small" disabled={cur <= 1} onClick={() => set('page', String(cur - 1))}>
+          <button
+            type="button"
+            className="btn btn-small"
+            disabled={cur <= 1}
+            onClick={() => set('page', String(cur - 1))}
+          >
             Previous
           </button>
           <span>
             Page {cur} of {pages}
           </span>
-          <button type="button" className="btn btn-small" disabled={cur >= pages} onClick={() => set('page', String(cur + 1))}>
+          <button
+            type="button"
+            className="btn btn-small"
+            disabled={cur >= pages}
+            onClick={() => set('page', String(cur + 1))}
+          >
             Next
           </button>
         </nav>

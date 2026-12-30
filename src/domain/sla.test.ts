@@ -178,6 +178,7 @@ describe('formatDuration', () => {
   it.each([
     [45 * MINUTE, '45m'],
     [125 * MINUTE, '2h 05m'],
-    [50 * HOUR, '2d 2h'],
+    [50 * HOUR, '50h'],
+    [224 * HOUR + 20 * MINUTE, '224h'],
   ])('%d ms is %s', (ms, s) => expect(formatDuration(ms)).toBe(s));
 });

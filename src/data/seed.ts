@@ -1,4 +1,10 @@
-import { addBusinessMs, cedarlineCalendar, isAfterHours, isBusinessDay, type ClinicCalendar } from '../domain/calendar';
+import {
+  addBusinessMs,
+  cedarlineCalendar,
+  isAfterHours,
+  isBusinessDay,
+  type ClinicCalendar,
+} from '../domain/calendar';
 import { rng, type Rng } from '../domain/prng';
 import { HOUR, MINUTE, addDays, dayKey, dayStartLocal, fromLocal, weekdayOf } from '../domain/time';
 import {
@@ -73,14 +79,50 @@ const CLINICS: readonly Location[] = [
 /** 162 staff, placed the way the group is actually staffed. */
 export function buildRoster(r: Rng): StaffMember[] {
   const plan: [Department, [Location, number][]][] = [
-    ['Clinical', [['Asheville', 14], ['Charlotte', 9], ['Durham', 9], ['Greenville', 8], ['Knoxville', 8], ['Roanoke', 8], ['Chattanooga', 8], ['Spartanburg', 7], ['Boone', 7]]],
+    [
+      'Clinical',
+      [
+        ['Asheville', 14],
+        ['Charlotte', 9],
+        ['Durham', 9],
+        ['Greenville', 8],
+        ['Knoxville', 8],
+        ['Roanoke', 8],
+        ['Chattanooga', 8],
+        ['Spartanburg', 7],
+        ['Boone', 7],
+      ],
+    ],
     ['Front Desk', CLINICS.map((c) => [c, 3] as [Location, number])],
-    ['Billing and Revenue Cycle', [['Asheville', 12], ['Remote', 10]]],
-    ['Care Coordination', [['Asheville', 4], ['Charlotte', 2], ['Durham', 2], ['Knoxville', 2], ['Roanoke', 2]]],
+    [
+      'Billing and Revenue Cycle',
+      [
+        ['Asheville', 12],
+        ['Remote', 10],
+      ],
+    ],
+    [
+      'Care Coordination',
+      [
+        ['Asheville', 4],
+        ['Charlotte', 2],
+        ['Durham', 2],
+        ['Knoxville', 2],
+        ['Roanoke', 2],
+      ],
+    ],
     ['HR', [['Asheville', 5]]],
     ['Finance', [['Asheville', 6]]],
     ['IT', [['Asheville', 3]]],
-    ['Leadership', [['Asheville', 6], ['Charlotte', 1], ['Durham', 1], ['Knoxville', 1]]],
+    [
+      'Leadership',
+      [
+        ['Asheville', 6],
+        ['Charlotte', 1],
+        ['Durham', 1],
+        ['Knoxville', 1],
+      ],
+    ],
   ];
   const used = new Set<string>(AGENTS.map((a) => a.name));
   const out: StaffMember[] = [];
@@ -88,7 +130,11 @@ export function buildRoster(r: Rng): StaffMember[] {
     for (const [location, n] of places) {
       for (let i = 0; i < n; i++) {
         if (department === 'IT') {
-          out.push({ name: AGENTS[out.filter((s) => s.department === 'IT').length]!.name, department, location });
+          out.push({
+            name: AGENTS[out.filter((s) => s.department === 'IT').length]!.name,
+            department,
+            location,
+          });
           continue;
         }
         let name: string;
@@ -103,9 +149,17 @@ export function buildRoster(r: Rng): StaffMember[] {
 }
 
 /** Hour-of-day weights (Eastern). Weekday after-hours share comes out near 12%. */
-const HOURS_WEEKDAY = [0.1, 0.05, 0.05, 0.05, 0.1, 0.3, 1.2, 2.6, 9, 10, 8.5, 7, 6, 7.5, 7, 6.2, 5.4, 4.2, 1.8, 1.3, 0.9, 0.6, 0.4, 0.2];
-const HOURS_SATURDAY = [0.05, 0, 0, 0, 0, 0.1, 0.5, 1.5, 6, 6, 5, 4, 1.5, 1, 0.8, 0.6, 0.5, 0.4, 0.4, 0.3, 0.3, 0.2, 0.1, 0.05];
-const HOURS_CLOSED = [0.1, 0.05, 0.05, 0.05, 0.05, 0.1, 0.3, 0.6, 1.2, 1.5, 1.5, 1.3, 1.2, 1.2, 1.1, 1, 1, 1, 1.1, 1.3, 1.3, 1, 0.6, 0.3];
+const HOURS_WEEKDAY = [
+  0.1, 0.05, 0.05, 0.05, 0.1, 0.3, 1.2, 2.6, 9, 10, 8.5, 7, 6, 7.5, 7, 6.2, 5.4, 4.2, 1.8, 1.3, 0.9, 0.6, 0.4,
+  0.2,
+];
+const HOURS_SATURDAY = [
+  0.05, 0, 0, 0, 0, 0.1, 0.5, 1.5, 6, 6, 5, 4, 1.5, 1, 0.8, 0.6, 0.5, 0.4, 0.4, 0.3, 0.3, 0.2, 0.1, 0.05,
+];
+const HOURS_CLOSED = [
+  0.1, 0.05, 0.05, 0.05, 0.05, 0.1, 0.3, 0.6, 1.2, 1.5, 1.5, 1.3, 1.2, 1.2, 1.1, 1, 1, 1, 1.1, 1.3, 1.3, 1,
+  0.6, 0.3,
+];
 
 const DOW_MULT = [0.06, 1.36, 1.08, 1.0, 0.95, 0.82, 0.3];
 const BASE_PER_DAY = 13.6;
@@ -122,7 +176,8 @@ function lastBusinessDays(cal: ClinicCalendar, day: string, n: number): boolean 
 function dayMultiplier(cal: ClinicCalendar, day: string): number {
   let m = DOW_MULT[weekdayOf(day)]!;
   if (cal.holidays.has(day)) m = 0.1;
-  else if (cal.holidays.has(addDays(day, -1)) || cal.holidays.has(addDays(day, -3))) m *= weekdayOf(day) === 1 || weekdayOf(day) === 2 ? 1.2 : 1;
+  else if (cal.holidays.has(addDays(day, -1)) || cal.holidays.has(addDays(day, -3)))
+    m *= weekdayOf(day) === 1 || weekdayOf(day) === 2 ? 1.2 : 1;
   const month = Number(day.slice(5, 7));
   if (month <= 2 || month >= 11) m *= 1.07; // respiratory season: more temp staff, more volume
   if (day >= '2026-12-21') m *= 0.72;
@@ -165,7 +220,8 @@ function progress(day: string): number {
 
 function pickTime(r: Rng, cal: ClinicCalendar, day: string): number {
   const dow = weekdayOf(day);
-  const weights = cal.holidays.has(day) || dow === 0 ? HOURS_CLOSED : dow === 6 ? HOURS_SATURDAY : HOURS_WEEKDAY;
+  const weights =
+    cal.holidays.has(day) || dow === 0 ? HOURS_CLOSED : dow === 6 ? HOURS_SATURDAY : HOURS_WEEKDAY;
   const hours = weights.map((w, h) => ({ h, w }));
   const { h } = r.weighted(hours, (x) => x.w);
   return fromLocal(dayStartLocal(day) + h * HOUR + r.int(0, 59) * MINUTE);
@@ -174,7 +230,8 @@ function pickTime(r: Rng, cal: ClinicCalendar, day: string): number {
 function pickAgent(r: Rng, cat: CategoryId, priority: Priority): string {
   if (priority === 'P1' && r.chance(0.4)) return 'ra';
   const tech = cat === 'hardware' || cat === 'wifi' || cat === 'vpn' || cat === 'starter' || cat === 'leaver';
-  return r.weighted(AGENTS, (a) => (a.id === 'ib' ? (tech ? 35 : 70) : a.id === 'mb' ? (tech ? 55 : 20) : 10)).id;
+  return r.weighted(AGENTS, (a) => (a.id === 'ib' ? (tech ? 35 : 70) : a.id === 'mb' ? (tech ? 55 : 20) : 10))
+    .id;
 }
 
 interface Draft {
@@ -194,7 +251,10 @@ function simulate(
   priority: Priority,
   channel: Channel,
   agent: string,
-): Omit<Ticket, 'id' | 'title' | 'category' | 'channel' | 'priority' | 'requester' | 'department' | 'location' | 'assignee'> {
+): Omit<
+  Ticket,
+  'id' | 'title' | 'category' | 'channel' | 'priority' | 'requester' | 'department' | 'location' | 'assignee'
+> {
   const day = dayKey(d.created);
   const k = improvement(day);
   const prog = progress(day);
@@ -202,20 +262,32 @@ function simulate(
   const isRequest = CATEGORY_BY_ID[d.cat].type === 'request';
   const p1 = priority === 'P1';
   const after = (start: number, ms: number) => (p1 ? start + ms : addBusinessMs(cal, start, ms));
-  const events: TicketEvent[] = [{ at: d.created, type: 'created', by: channel === 'walkup' || channel === 'remote' ? agent : 'requester' }];
+  const events: TicketEvent[] = [
+    {
+      at: d.created,
+      type: 'created',
+      by: channel === 'walkup' || channel === 'remote' ? agent : 'requester',
+    },
+  ];
 
   // First response.
   let respMin: number;
   if (channel === 'walkup' || channel === 'remote') respMin = r.int(0, 3);
   else if (p1) respMin = clamp(r.lognormal(6, 0.5), 1, 40);
   else {
-    const med = { P1: 6, P2: 14, P3: 40, P4: 80 }[priority] * k * (channel === 'chat' ? 0.5 : channel === 'email' ? 1.4 : 1);
+    const med =
+      { P1: 6, P2: 14, P3: 40, P4: 80 }[priority] *
+      k *
+      (channel === 'chat' ? 0.5 : channel === 'email' ? 1.4 : 1);
     respMin = clamp(r.lognormal(med, 0.85), 1, priority === 'P4' ? 1600 : 900);
   }
   const responded = after(d.created, respMin * MINUTE);
-  if (channel !== 'walkup' && channel !== 'remote') events.push({ at: responded, type: 'responded', by: agent });
+  if (channel !== 'walkup' && channel !== 'remote')
+    events.push({ at: responded, type: 'responded', by: agent });
 
-  const res = issue ? r.weighted(issue.res, (x) => x.p) : { code: r.pick(['fixed', 'how-to', 'workaround'] as const), note: 'Resolved' };
+  const res = issue
+    ? r.weighted(issue.res, (x) => x.p)
+    : { code: r.pick(['fixed', 'how-to', 'workaround'] as const), note: 'Resolved' };
   const workRange = issue?.work ?? [10, 30];
   let work = r.int(workRange[0], workRange[1]);
   const fcrBase = isRequest ? 0 : (issue?.fcr ?? 0.45) * (0.85 + 0.32 * prog);
@@ -229,8 +301,16 @@ function simulate(
   } else {
     contacts = r.int(2, 4);
     escalated = r.chance(issue?.esc ?? 0.05);
-    const ttrMed = (issue?.ttr ?? 4) * 2.4 * k * k * (priority === 'P2' ? 0.55 : priority === 'P4' ? 1.4 : 1) * (escalated ? 2.4 : 1);
-    const totalH = p1 ? clamp(r.lognormal(1.6, 0.55), 0.4, 9) : clamp(r.lognormal(ttrMed, 0.95), 0.25, isRequest ? 80 : 160);
+    const ttrMed =
+      (issue?.ttr ?? 4) *
+      2.4 *
+      k *
+      k *
+      (priority === 'P2' ? 0.55 : priority === 'P4' ? 1.4 : 1) *
+      (escalated ? 2.4 : 1);
+    const totalH = p1
+      ? clamp(r.lognormal(1.6, 0.55), 0.4, 9)
+      : clamp(r.lognormal(ttrMed, 0.95), 0.25, isRequest ? 80 : 160);
     work += r.int(5, 25) * (contacts - 1);
     const split = r.next() * 0.6;
     let t = after(responded, totalH * split * HOUR);
@@ -242,7 +322,20 @@ function simulate(
         resolvedAt = addBusinessMs(cal, t, 30 * HOUR);
         resolvedBy = 'system';
         events.push({ at: resolvedAt, type: 'resolved', by: 'system' });
-        return finish(r, cal, events, resolvedAt, resolvedBy, agent, contacts, escalated, { code: 'no-fault', note: 'Closed after no reply' }, work, issue, prog);
+        return finish(
+          r,
+          cal,
+          events,
+          resolvedAt,
+          resolvedBy,
+          agent,
+          contacts,
+          escalated,
+          { code: 'no-fault', note: 'Closed after no reply' },
+          work,
+          issue,
+          prog,
+        );
       }
       const waitH = clamp(r.lognormal(6, 1.1), 0.3, 160);
       t += waitH * HOUR;
@@ -274,7 +367,11 @@ function finish(
     events.push({ at: reopenAt, type: 'reopened', by: 'requester' });
     const resp = addBusinessMs(cal, reopenAt, clamp(r.lognormal(35, 0.7), 3, 400) * MINUTE);
     events.push({ at: resp, type: 'responded', by: agent });
-    events.push({ at: addBusinessMs(cal, resp, clamp(r.lognormal(2, 0.8), 0.2, 20) * HOUR), type: 'resolved', by: agent });
+    events.push({
+      at: addBusinessMs(cal, resp, clamp(r.lognormal(2, 0.8), 0.2, 20) * HOUR),
+      type: 'resolved',
+      by: agent,
+    });
     contacts += 1;
     work += r.int(10, 25);
   }
@@ -418,7 +515,12 @@ export function generateSeed(seed = SEED): SeedData {
     const demand = DEPT_DEMAND[d.cat];
     const dept = r.weighted(DEPARTMENTS, (dep) => {
       const base = d.cat === 'starter' || d.cat === 'leaver' ? (demand[dep] ?? 0) : (demand[dep] ?? 1);
-      const billingBoost = monthEnd && dep === 'Billing and Revenue Cycle' && (d.cat === 'ehr' || d.cat === 'vpn' || d.cat === 'email') ? 2 : 1;
+      const billingBoost =
+        monthEnd &&
+        dep === 'Billing and Revenue Cycle' &&
+        (d.cat === 'ehr' || d.cat === 'vpn' || d.cat === 'email')
+          ? 2
+          : 1;
       return byDept.get(dep)!.length * base * billingBoost;
     });
     const person = r.pick(byDept.get(dept)!);
@@ -429,7 +531,13 @@ export function generateSeed(seed = SEED): SeedData {
     const onsite = person.location === 'Asheville' ? 1 : person.location === 'Remote' ? 0 : 0.22;
     const afterHours = isAfterHours(cal, d.created);
     const channel = r.weighted(['chat', 'email', 'remote', 'walkup'] as const, (c) =>
-      c === 'walkup' ? (afterHours ? 0 : cw.walkup * onsite) : c === 'remote' && afterHours ? cw.remote * 0.3 : cw[c],
+      c === 'walkup'
+        ? afterHours
+          ? 0
+          : cw.walkup * onsite
+        : c === 'remote' && afterHours
+          ? cw.remote * 0.3
+          : cw[c],
     );
     const agent = pickAgent(r, d.cat, priority);
     const sim = simulate(r, cal, d, priority, channel, agent);
@@ -437,7 +545,9 @@ export function generateSeed(seed = SEED): SeedData {
     const events = sim.events
       .map((e) => ({ ...e, at: Math.round(e.at / MINUTE) * MINUTE }))
       .filter((e) => e.at <= AS_OF);
-    const resolved = events.some((e, i) => e.type === 'resolved' && !events.slice(i + 1).some((x) => x.type === 'reopened'));
+    const resolved = events.some(
+      (e, i) => e.type === 'resolved' && !events.slice(i + 1).some((x) => x.type === 'reopened'),
+    );
     tickets.push({
       title: d.issue ? fillTitle(r, d.title, person.location) : d.title,
       category: d.cat,
@@ -465,7 +575,13 @@ export function generateSeed(seed = SEED): SeedData {
     return { id, ...t };
   });
 
-  return { tickets: withIds, issueOf, workLogs: seedWorkLogs(r, cal), annotations: seedAnnotations(), roster };
+  return {
+    tickets: withIds,
+    issueOf,
+    workLogs: seedWorkLogs(r, cal),
+    annotations: seedAnnotations(),
+    roster,
+  };
 }
 
 export function seedAnnotations(): Annotation[] {
@@ -497,7 +613,7 @@ const LOG_POOLS: Record<string, string[]> = {
   ],
   mb: [
     'Patched front desk PCs at {loc}',
-    'Imaged laptops for next week\'s starters',
+    "Imaged laptops for next week's starters",
     'Reviewed failed backups and re-ran two jobs',
     'Replaced UPS batteries in the {loc} network closet',
     'Pushed the updated Wi-Fi profile to clinic tablets',
@@ -550,7 +666,11 @@ function seedWorkLogs(r: Rng, cal: ClinicCalendar): WorkLog[] {
         const t = r.pick(LOG_POOLS[agent.id]!).replace('{loc}', r.pick(CLINICS));
         if (!items.includes(t)) items.push(t);
       }
-      if (agent.id === 'mb' && patchWeek && dow === 2 && Number(day.slice(8, 10)) <= 14) items.unshift('Patch Tuesday: reviewed and approved updates');
+      // The snapshot day opens the EOD page, so make sure it shows a work bullet (no random draw, so the rest of the seed is unchanged).
+      if (day === DATA_LAST_DAY && items.length === 0)
+        items.push(LOG_POOLS[agent.id]![0]!.replace('{loc}', 'Asheville'));
+      if (agent.id === 'mb' && patchWeek && dow === 2 && Number(day.slice(8, 10)) <= 14)
+        items.unshift('Patch Tuesday: reviewed and approved updates');
       const onboarding = inWave(day, ONBOARDING_WAVES);
       const endpointItems =
         agent.id === 'mb'
@@ -563,4 +683,3 @@ function seedWorkLogs(r: Rng, cal: ClinicCalendar): WorkLog[] {
   }
   return logs;
 }
-

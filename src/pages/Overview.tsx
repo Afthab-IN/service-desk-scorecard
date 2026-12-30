@@ -19,9 +19,10 @@ function StartHere() {
       <div>
         <h2 id="start-here">Start here</h2>
         <p>
-          This is the scorecard a small IT team uses to show leadership how its service desk is doing. It reads a year of tickets from
-          a three-person desk at a nine-clinic healthcare group and answers the questions leaders ask: are we meeting our promises,
-          how fast do we fix things, what keeps breaking, and what should we automate next.
+          This is the scorecard a small IT team uses to show leadership how its service desk is doing. It
+          reads a year of tickets from a three-person desk at a nine-clinic healthcare group and answers the
+          questions leaders ask: are we meeting our promises, how fast do we fix things, what keeps breaking,
+          and what should we automate next.
         </p>
         <div className="intro-actions">
           <Link className="btn btn-primary" to="/reports/eod">
@@ -36,7 +37,10 @@ function StartHere() {
         </div>
       </div>
       <ol>
-        <li>The big amber numbers are this period. Arrows compare with the period before, green when it got better.</li>
+        <li>
+          The big amber numbers are this period. Arrows compare with the period before, green when it got
+          better.
+        </li>
         <li>SLA clocks count clinic hours only and stop while the desk waits on the requester.</li>
         <li>Switch month, quarter or year above. Every figure, chart and report follows.</li>
         <li>All data is synthetic and stays in your browser.</li>
@@ -53,7 +57,10 @@ export function Overview() {
   const prev = previousPeriod(period);
   const hasPrev = prev.lastDay >= dataset.firstDay;
   const cur = useMemo(() => scorecard(cal, facts, period, dataset.asOf), [cal, facts, period, dataset.asOf]);
-  const before = useMemo(() => (hasPrev ? scorecard(cal, facts, prev, dataset.asOf) : null), [cal, facts, prev, hasPrev, dataset.asOf]);
+  const before = useMemo(
+    () => (hasPrev ? scorecard(cal, facts, prev, dataset.asOf) : null),
+    [cal, facts, prev, hasPrev, dataset.asOf],
+  );
   const weekly = useWeekly();
   const recurring = useRecurring();
   const cats = useMemo(() => byCategory(facts, period, prev), [facts, period, prev]);
@@ -64,10 +71,38 @@ export function Overview() {
   const rows: BoardCell[][] = [
     [
       { kpi: k.created!, label: 'Tickets', decimals: 0, digits: 4, spoken: (v) => `${v} tickets` },
-      { kpi: k.sla!, label: 'SLA met', unit: '%', decimals: 1, digits: 3, spoken: (v) => `${v} percent resolved inside SLA` },
-      { kpi: k['ttr-median']!, label: 'Median resolve', unit: 'h', decimals: 1, digits: 3, spoken: (v) => `${v} clinic hours median time to resolve` },
-      { kpi: k.fcr!, label: 'First contact fix', unit: '%', decimals: 1, digits: 3, spoken: (v) => `${v} percent fixed on first contact` },
-      { kpi: k.reopen!, label: 'Reopened', unit: '%', decimals: 1, digits: 3, spoken: (v) => `${v} percent reopened` },
+      {
+        kpi: k.sla!,
+        label: 'SLA met',
+        unit: '%',
+        decimals: 1,
+        digits: 3,
+        spoken: (v) => `${v} percent resolved inside SLA`,
+      },
+      {
+        kpi: k['ttr-median']!,
+        label: 'Median resolve',
+        unit: 'h',
+        decimals: 1,
+        digits: 3,
+        spoken: (v) => `${v} clinic hours median time to resolve`,
+      },
+      {
+        kpi: k.fcr!,
+        label: 'First contact fix',
+        unit: '%',
+        decimals: 1,
+        digits: 3,
+        spoken: (v) => `${v} percent fixed on first contact`,
+      },
+      {
+        kpi: k.reopen!,
+        label: 'Reopened',
+        unit: '%',
+        decimals: 1,
+        digits: 3,
+        spoken: (v) => `${v} percent reopened`,
+      },
       {
         kpi: k.backlog!,
         label: endLabel,
@@ -78,14 +113,44 @@ export function Overview() {
       },
     ],
     [
-      { kpi: k['response-sla']!, label: 'Response SLA met', unit: '%', decimals: 1, digits: 3, spoken: (v) => `${v} percent responded inside SLA` },
-      { kpi: k['first-response']!, label: 'Median first response', unit: 'min', decimals: 0, digits: 3, spoken: (v) => `${v} minutes` },
-      { kpi: k['ttr-p90']!, label: '90th pct resolve', unit: 'h', decimals: 1, digits: 3, spoken: (v) => `${v} clinic hours` },
-      { kpi: k['after-hours']!, label: 'After hours', unit: '%', decimals: 1, digits: 3, spoken: (v) => `${v} percent arrived after hours` },
+      {
+        kpi: k['response-sla']!,
+        label: 'Response SLA met',
+        unit: '%',
+        decimals: 1,
+        digits: 3,
+        spoken: (v) => `${v} percent responded inside SLA`,
+      },
+      {
+        kpi: k['first-response']!,
+        label: 'Median first response',
+        unit: 'min',
+        decimals: 0,
+        digits: 3,
+        spoken: (v) => `${v} minutes`,
+      },
+      {
+        kpi: k['ttr-p90']!,
+        label: '90th pct resolve',
+        unit: 'h',
+        decimals: 1,
+        digits: 3,
+        spoken: (v) => `${v} clinic hours`,
+      },
+      {
+        kpi: k['after-hours']!,
+        label: 'After hours',
+        unit: '%',
+        decimals: 1,
+        digits: 3,
+        spoken: (v) => `${v} percent arrived after hours`,
+      },
     ],
   ];
 
-  const top = recurring.filter((r) => store.plans[r.key] !== 'dismissed' && store.plans[r.key] !== 'done').slice(0, 4);
+  const top = recurring
+    .filter((r) => store.plans[r.key] !== 'dismissed' && store.plans[r.key] !== 'done')
+    .slice(0, 4);
 
   return (
     <>
@@ -110,7 +175,10 @@ export function Overview() {
         >
           <SlaByPriority cur={cur} prev={before} />
         </Panel>
-        <Panel title="Backlog age" sub={`${fmtNumber(cur.backlog.open)} open, ${cur.backlog.waiting} waiting on the requester.`}>
+        <Panel
+          title="Backlog age"
+          sub={`${fmtNumber(cur.backlog.open)} open, ${cur.backlog.waiting} waiting on the requester.`}
+        >
           <AgeBars backlog={cur.backlog} />
         </Panel>
       </div>
@@ -146,7 +214,10 @@ export function Overview() {
         </Panel>
 
         <div className="grid grid-2">
-          <Panel title="What people asked for" sub={`Tickets by category in ${period.label}, with ${prevLabel} alongside.`}>
+          <Panel
+            title="What people asked for"
+            sub={`Tickets by category in ${period.label}, with ${prevLabel} alongside.`}
+          >
             <BarList
               testId="categories"
               items={cats.map((c) => ({
@@ -157,7 +228,11 @@ export function Overview() {
               }))}
             />
           </Panel>
-          <Panel title="Automate next" sub="Recurring issues ranked by clinic hours a year they would give back." action={<Link to="/recurring">All recurring issues</Link>}>
+          <Panel
+            title="Automate next"
+            sub="Recurring issues ranked by clinic hours a year they would give back."
+            action={<Link to="/recurring">All recurring issues</Link>}
+          >
             {top.length === 0 ? (
               <p className="hint">Nothing recurring enough yet.</p>
             ) : (
@@ -169,8 +244,8 @@ export function Overview() {
                       <span className="mono">{Math.round(r.hoursSavedPerYear)} h a year</span>
                     </div>
                     <div className="meta">
-                      {fmtNumber(Math.round(r.perYear))} a year, {AUTOMATION[r.kind].label.toLowerCase()}
-                      {r.kbCandidate ? ', knowledge article candidate' : ''}
+                      {fmtNumber(Math.round(r.perYear))} tickets a year. {AUTOMATION[r.kind].label}
+                      {r.kbCandidate ? '. Knowledge article candidate' : ''}
                     </div>
                   </li>
                 ))}
@@ -179,8 +254,9 @@ export function Overview() {
           </Panel>
         </div>
         <p className="hint">
-          Resolution SLA met: {fmtPct(cur.resolveSla.pct)} ({fmtNumber(cur.resolveSla.num)} of {fmtNumber(cur.resolveSla.den)}). How each
-          number is worked out is on <Link to="/method">Method and data</Link>.
+          Resolution SLA met: {fmtPct(cur.resolveSla.pct)} ({fmtNumber(cur.resolveSla.num)} of{' '}
+          {fmtNumber(cur.resolveSla.den)}). How each number is worked out is on{' '}
+          <Link to="/method">Method and data</Link>.
         </p>
       </div>
     </>

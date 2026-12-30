@@ -7,7 +7,10 @@ import type { Annotation } from '../domain/types';
 
 export type TrendMetric = 'created' | 'slaPct' | 'medianResolveH' | 'backlog' | 'afterHoursPct';
 
-export const TREND_METRICS: Record<TrendMetric, { label: string; kind: 'bar' | 'line'; fmt: (n: number | null) => string }> = {
+export const TREND_METRICS: Record<
+  TrendMetric,
+  { label: string; kind: 'bar' | 'line'; fmt: (n: number | null) => string }
+> = {
   created: { label: 'Tickets created', kind: 'bar', fmt: (n) => (n === null ? 'n/a' : fmtNumber(n)) },
   slaPct: { label: 'Resolution SLA met', kind: 'line', fmt: (n) => fmtPct(n) },
   medianResolveH: { label: 'Median time to resolve', kind: 'line', fmt: (n) => fmtHours(n) },
@@ -87,7 +90,7 @@ export function TrendChart({
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => ps.lo + f * (ps.hi - ps.lo));
   const monthTicks = points
     .map((p, i) => ({ i, m: Number(p.monday.slice(5, 7)), d: Number(p.monday.slice(8, 10)) }))
-    .filter((t, k, arr) => k === 0 || t.m !== arr[k - 1]!.m);
+    .filter((t, k, arr) => (k === 0 ? t.d <= 7 && Number(arr[1]?.m) === t.m : t.m !== arr[k - 1]!.m));
 
   const weekIndex = new Map(points.map((p, i) => [p.monday, i]));
   const anns = annotations
@@ -96,7 +99,9 @@ export function TrendChart({
 
   const band = highlight
     ? (() => {
-        const idx = points.map((p, i) => ({ p, i })).filter(({ p }) => p.monday <= highlight.lastDay && p.monday >= mondayOf(highlight.firstDay));
+        const idx = points
+          .map((p, i) => ({ p, i }))
+          .filter(({ p }) => p.monday <= highlight.lastDay && p.monday >= mondayOf(highlight.firstDay));
         if (idx.length === 0) return null;
         return { x0: m.l + idx[0]!.i * step, x1: m.l + (idx[idx.length - 1]!.i + 1) * step };
       })()
@@ -146,7 +151,9 @@ export function TrendChart({
             const t = ss.lo + f * (ss.hi - ss.lo);
             return (
               <text key={f} x={VW - m.r + 8} y={y(t, ss) + 4}>
-                {secondary === 'slaPct' || secondary === 'afterHoursPct' ? `${Math.round(t)}%` : Math.round(t)}
+                {secondary === 'slaPct' || secondary === 'afterHoursPct'
+                  ? `${Math.round(t)}%`
+                  : Math.round(t)}
               </text>
             );
           })}
@@ -155,23 +162,27 @@ export function TrendChart({
             {monthName(t.m - 1)}
           </text>
         ))}
-        {fmtP.kind === 'bar'
-          ? points.map((p, i) => {
-              const v = p[primary] ?? 0;
-              const inBand = band && m.l + i * step >= band.x0 && m.l + i * step < band.x1;
-              return (
-                <rect
-                  key={p.monday}
-                  className={`bar ${inBand ? 'in' : ''} ${hover === i ? 'hover' : ''}`}
-                  x={m.l + i * step + step * 0.14}
-                  width={step * 0.72}
-                  y={y(v, ps)}
-                  height={Math.max(0, m.t + ih - y(v, ps))}
-                />
-              );
-            })
-          : <path className="line" d={linePath(primary, ps)} />}
-        {goal !== undefined && primary === 'slaPct' && <line className="goal-line" x1={m.l} x2={VW - m.r} y1={y(goal, ps)} y2={y(goal, ps)} />}
+        {fmtP.kind === 'bar' ? (
+          points.map((p, i) => {
+            const v = p[primary] ?? 0;
+            const inBand = band && m.l + i * step >= band.x0 && m.l + i * step < band.x1;
+            return (
+              <rect
+                key={p.monday}
+                className={`bar ${inBand ? 'in' : ''} ${hover === i ? 'hover' : ''}`}
+                x={m.l + i * step + step * 0.14}
+                width={step * 0.72}
+                y={y(v, ps)}
+                height={Math.max(0, m.t + ih - y(v, ps))}
+              />
+            );
+          })
+        ) : (
+          <path className="line" d={linePath(primary, ps)} />
+        )}
+        {goal !== undefined && primary === 'slaPct' && (
+          <line className="goal-line" x1={m.l} x2={VW - m.r} y1={y(goal, ps)} y2={y(goal, ps)} />
+        )}
         {secondary && ss && <path className="line" d={linePath(secondary, ss)} />}
         {secondary === 'slaPct' && goal !== undefined && ss && (
           <line className="goal-line" x1={m.l} x2={VW - m.r} y1={y(goal, ss)} y2={y(goal, ss)} />
@@ -204,19 +215,28 @@ export function TrendChart({
             {secondary && (
               <>
                 {', '}
-                {TREND_METRICS[secondary].label}: <strong>{TREND_METRICS[secondary].fmt(hp[secondary])}</strong>
+                {TREND_METRICS[secondary].label}:{' '}
+                <strong>{TREND_METRICS[secondary].fmt(hp[secondary])}</strong>
               </>
             )}
           </>
         ) : (
-          <span className="hint">Point at a week, or focus the chart and use the arrow keys, to read its numbers.</span>
+          <span className="hint">
+            Point at a week, or focus the chart and use the arrow keys, to read its numbers.
+          </span>
         )}
       </div>
     </div>
   );
 }
 
-export function AnnotationList({ annotations, children }: { annotations: Annotation[]; children?: (a: Annotation) => ReactNode }) {
+export function AnnotationList({
+  annotations,
+  children,
+}: {
+  annotations: Annotation[];
+  children?: (a: Annotation) => ReactNode;
+}) {
   if (annotations.length === 0) return null;
   return (
     <ol className="ann-list" aria-label="Annotations">
@@ -244,7 +264,10 @@ export function Heatmap({ grid, testId }: { grid: number[][]; testId?: string })
   const total = grid.flat().reduce((s, v) => s + v, 0);
   let peak = { d: 0, h: 0, v: -1 };
   grid.forEach((row, d) => row.forEach((v, h) => v > peak.v && (peak = { d, h, v })));
-  const color = (v: number) => (v === 0 ? RAMP[0]! : RAMP[Math.min(RAMP.length - 1, 1 + Math.floor(Math.sqrt(v / max) * (RAMP.length - 1.001)))]!);
+  const color = (v: number) =>
+    v === 0
+      ? RAMP[0]!
+      : RAMP[Math.min(RAMP.length - 1, 1 + Math.floor(Math.sqrt(v / max) * (RAMP.length - 1.001)))]!;
   const isOpen = (d: number, h: number) => {
     const w = CLINIC_HOURS[(d + 1) % 7];
     return !!w && h * 60 >= w.open && h * 60 < w.close;
@@ -294,7 +317,9 @@ export function Sparkline({ values, label }: { values: number[]; label: string }
   const max = Math.max(1, ...values);
   const w = 120;
   const h = 28;
-  const pts = values.map((v, i) => [values.length > 1 ? (i / (values.length - 1)) * w : 0, h - 2 - (v / max) * (h - 4)] as const);
+  const pts = values.map(
+    (v, i) => [values.length > 1 ? (i / (values.length - 1)) * w : 0, h - 2 - (v / max) * (h - 4)] as const,
+  );
   const d = pts.map(([px, py], i) => `${i ? 'L' : 'M'}${px.toFixed(1)},${py.toFixed(1)}`).join('');
   return (
     <svg className="spark" viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label}>
@@ -311,7 +336,15 @@ export interface BarItem {
   note?: string;
 }
 
-export function BarList({ items, testId, valueLabel }: { items: BarItem[]; testId?: string; valueLabel?: (v: number) => string }) {
+export function BarList({
+  items,
+  testId,
+  valueLabel,
+}: {
+  items: BarItem[];
+  testId?: string;
+  valueLabel?: (v: number) => string;
+}) {
   const max = useMemo(() => Math.max(1, ...items.map((i) => i.value)), [items]);
   return (
     <ul className="bars" data-testid={testId}>

@@ -1,5 +1,14 @@
 import { liveQuery } from 'dexie';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { cedarlineCalendar, type ClinicCalendar } from '../domain/calendar';
 import { workedIndex } from '../domain/eod';
 import { allFacts, type TicketFacts } from '../domain/metrics';
@@ -86,7 +95,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [dataset.firstDay, dataset.lastDay]);
 
   const tickets = raw.tickets;
-  const facts = useMemo(() => (tickets ? allFacts(cal, tickets, dataset.asOf) : []), [cal, tickets, dataset.asOf]);
+  const facts = useMemo(
+    () => (tickets ? allFacts(cal, tickets, dataset.asOf) : []),
+    [cal, tickets, dataset.asOf],
+  );
   const factsById = useMemo(() => new Map(facts.map((f) => [f.ticket.id, f])), [facts]);
   const worked = useMemo(() => (tickets ? workedIndex(tickets) : new Map<string, Set<string>>()), [tickets]);
   const agents = useMemo(() => {
@@ -118,7 +130,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [db, notify],
   );
 
-  const ready = raw.tickets !== null && raw.workLogs !== null && raw.annotations !== null && raw.meta !== null;
+  const ready =
+    raw.tickets !== null && raw.workLogs !== null && raw.annotations !== null && raw.meta !== null;
   const value: Store = {
     status: error ? 'error' : ready ? 'ready' : 'loading',
     error,

@@ -32,7 +32,9 @@ function WorkEditor({ who, day }: { who: string; day: string }) {
   const [items, setItems] = useState<string[]>(log?.items.length ? log.items : ['']);
   const [error, setError] = useState<string | null>(null);
   const saved = log ?? { endpointItems: 0, items: [] };
-  const dirty = Number(endpoint) !== saved.endpointItems || items.filter((i) => i.trim()).join('\n') !== saved.items.join('\n');
+  const dirty =
+    Number(endpoint) !== saved.endpointItems ||
+    items.filter((i) => i.trim()).join('\n') !== saved.items.join('\n');
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -56,9 +58,9 @@ function WorkEditor({ who, day }: { who: string; day: string }) {
           aria-describedby="endpoint-hint"
           aria-invalid={error ? true : undefined}
         />
-        <span className="hint" id="endpoint-hint">
+        <small className="hint" id="endpoint-hint">
           Devices patched, enrolled, imaged, swapped or retired today.
-        </span>
+        </small>
       </label>
       <div className="field">
         <span id="items-label">Other work, one short line each</span>
@@ -90,7 +92,12 @@ function WorkEditor({ who, day }: { who: string; day: string }) {
         </p>
       )}
       <div className="page-tools">
-        <button type="button" className="btn" onClick={() => setItems((xs) => [...xs, ''])} disabled={items.length >= 12}>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => setItems((xs) => [...xs, ''])}
+          disabled={items.length >= 12}
+        >
           <PlusIcon weight="bold" aria-hidden="true" />
           Add item
         </button>
@@ -106,9 +113,15 @@ function WorkEditor({ who, day }: { who: string; day: string }) {
 export function Eod() {
   const { cal, worked, workLogs, agents, dataset, factsById } = useStore();
   const [params, setParams] = useSearchParams();
-  const lastWorkday = weekdayOf(dataset.lastDay) === 0 || weekdayOf(dataset.lastDay) === 6 ? stepWeekday(dataset.lastDay, -1) : dataset.lastDay;
+  const lastWorkday =
+    weekdayOf(dataset.lastDay) === 0 || weekdayOf(dataset.lastDay) === 6
+      ? stepWeekday(dataset.lastDay, -1)
+      : dataset.lastDay;
   const dayParam = params.get('day') ?? '';
-  const day = isDayKey(dayParam) && dayParam >= dataset.firstDay && dayParam <= dataset.lastDay ? dayParam : lastWorkday;
+  const day =
+    isDayKey(dayParam) && dayParam >= dataset.firstDay && dayParam <= dataset.lastDay
+      ? dayParam
+      : lastWorkday;
   const whoParam = params.get('who') ?? agents[0]!.id;
   const who = whoParam === 'all' || agents.some((a) => a.id === whoParam) ? whoParam : agents[0]!.id;
   const view = params.get('view') === 'week' ? 'week' : 'day';
@@ -119,8 +132,17 @@ export function Eod() {
     setParams(next, { replace: true });
   };
 
-  const today = useMemo(() => buildEodDay(cal, worked, workLogs, agent, day), [cal, worked, workLogs, agent, day]);
-  const week = useMemo(() => workWeek(day).map((d) => buildEodDay(cal, worked, workLogs, agent, d)), [cal, worked, workLogs, agent, day]);
+  const today = useMemo(
+    () => buildEodDay(cal, worked, workLogs, agent, day),
+    [cal, worked, workLogs, agent, day],
+  );
+  const week = useMemo(
+    () =>
+      workWeek(day)
+        .filter((d) => d <= dataset.lastDay)
+        .map((d) => buildEodDay(cal, worked, workLogs, agent, d)),
+    [cal, worked, workLogs, agent, day, dataset.lastDay],
+  );
   const text = view === 'day' ? formatEod(today) : formatWeek(week);
 
   const ticketsToday = useMemo(() => {
@@ -131,10 +153,16 @@ export function Eod() {
       .filter(Boolean)
       .map((f) => {
         const acts = f.ticket.events
-          .filter((e) => dayKey(e.at) === day && e.by !== 'requester' && e.by !== 'system' && (agent === null || e.by === agent))
+          .filter(
+            (e) =>
+              dayKey(e.at) === day &&
+              e.by !== 'requester' &&
+              e.by !== 'system' &&
+              (agent === null || e.by === agent),
+          )
           .map((e) => EVENT_WORDS[e.type] ?? e.type);
-        const state = lifecycle(f.ticket, Math.min(end, dataset.asOf)).state;
-        return { f, acts: [...new Set(acts)], state };
+        const lc = lifecycle(f.ticket, Math.min(end, dataset.asOf));
+        return { f, acts: [...new Set(acts)], state: lc.state, reopened: lc.reopens > 0 };
       })
       .sort((a, b) => a.f.ticket.id.localeCompare(b.f.ticket.id));
   }, [worked, agent, day, factsById, dataset.asOf]);
@@ -143,7 +171,10 @@ export function Eod() {
 
   return (
     <>
-      <PageHead title="Reports" lede="The daily EOD message for the team chat, the week stacked Monday to Friday, and the leadership report." />
+      <PageHead
+        title="Reports"
+        lede="The daily EOD message for the team chat, the week stacked Monday to Friday, and the leadership report."
+      />
       <ReportTabs />
       <div className="filters" role="group" aria-label="EOD options">
         <label className="field">
@@ -159,13 +190,31 @@ export function Eod() {
         </label>
         <label className="field">
           <span>Day</span>
-          <input type="date" value={day} min={dataset.firstDay} max={dataset.lastDay} onChange={(e) => e.target.value && set('day', e.target.value)} />
+          <input
+            type="date"
+            value={day}
+            min={dataset.firstDay}
+            max={dataset.lastDay}
+            onChange={(e) => e.target.value && set('day', e.target.value)}
+          />
         </label>
         <div className="page-tools">
-          <button type="button" className="btn btn-icon" aria-label="Previous working day" onClick={() => set('day', stepWeekday(day, -1))} disabled={day <= dataset.firstDay}>
+          <button
+            type="button"
+            className="btn btn-icon"
+            aria-label="Previous working day"
+            onClick={() => set('day', stepWeekday(day, -1))}
+            disabled={day <= dataset.firstDay}
+          >
             <CaretLeftIcon weight="bold" aria-hidden="true" />
           </button>
-          <button type="button" className="btn btn-icon" aria-label="Next working day" onClick={() => set('day', stepWeekday(day, 1))} disabled={stepWeekday(day, 1) > dataset.lastDay}>
+          <button
+            type="button"
+            className="btn btn-icon"
+            aria-label="Next working day"
+            onClick={() => set('day', stepWeekday(day, 1))}
+            disabled={stepWeekday(day, 1) > dataset.lastDay}
+          >
             <CaretRightIcon weight="bold" aria-hidden="true" />
           </button>
         </div>
@@ -190,21 +239,34 @@ export function Eod() {
             {text}
           </pre>
           <p className="hint mt">
-            Support counts tickets {personName === 'Whole desk' ? 'the desk' : 'this person'} worked that day: any reply, note, request for
-            information or resolution, solved or not.
+            Support counts tickets {personName === 'Whole desk' ? 'the desk' : 'this person'} worked that day:
+            any reply, note, request for information or resolution, solved or not.
           </p>
         </Panel>
 
         {view === 'day' ? (
-          <Panel title="Other work" sub={agent === null ? 'Pick a person to edit their day.' : `What else ${personName.split(' ')[0]} did on ${shortDay(day)}. Saved in this browser.`}>
+          <Panel
+            title="Other work"
+            sub={
+              agent === null
+                ? 'Pick a person to edit their day.'
+                : `What else ${personName.split(' ')[0]} did on ${shortDay(day)}. Saved in this browser.`
+            }
+          >
             {agent === null ? (
-              <p className="hint">The whole-desk message adds up everyone&apos;s endpoint items and lists everyone&apos;s other work.</p>
+              <p className="hint">
+                The whole-desk message adds up everyone&apos;s endpoint items and lists everyone&apos;s other
+                work.
+              </p>
             ) : (
               <WorkEditor key={`${agent}:${day}`} who={agent} day={day} />
             )}
           </Panel>
         ) : (
-          <Panel title="The week in numbers" sub="Monday to Friday. Saturday clinic work shows in the daily view.">
+          <Panel
+            title="The week in numbers"
+            sub="Monday to Friday. Saturday clinic work shows in the daily view."
+          >
             <div className="table-wrap">
               <table>
                 <thead>
@@ -219,7 +281,15 @@ export function Eod() {
                   {week.map((d) => (
                     <tr key={d.day}>
                       <td>
-                        <button type="button" className="btn-link" onClick={() => setParams(new URLSearchParams({ day: d.day, who, view: 'day' }), { replace: true })}>
+                        <button
+                          type="button"
+                          className="btn-link"
+                          onClick={() =>
+                            setParams(new URLSearchParams({ day: d.day, who, view: 'day' }), {
+                              replace: true,
+                            })
+                          }
+                        >
                           {shortDay(d.day)}
                         </button>
                         {d.closed && <span className="meta"> {d.closed}</span>}
@@ -237,9 +307,17 @@ export function Eod() {
       </div>
 
       {view === 'day' && (
-        <Panel title={`Tickets worked: ${ticketsToday.length}`} sub="The tickets behind the Support number, with what was done that day and where each one stood at the end of it." className="mt">
+        <Panel
+          title={`Tickets worked: ${ticketsToday.length}`}
+          sub="The tickets behind the Support number, with what was done that day and where each one stood at the end of it."
+          className="mt"
+        >
           {ticketsToday.length === 0 ? (
-            <p className="hint">{cal.holidays.has(day) ? `Clinics closed: ${cal.holidays.get(day)}.` : 'No tickets worked on this day.'}</p>
+            <p className="hint">
+              {cal.holidays.has(day)
+                ? `Clinics closed: ${cal.holidays.get(day)}.`
+                : 'No tickets worked on this day.'}
+            </p>
           ) : (
             <div className="table-wrap">
               <table data-testid="worked-table">
@@ -252,7 +330,7 @@ export function Eod() {
                   </tr>
                 </thead>
                 <tbody>
-                  {ticketsToday.map(({ f, acts, state }) => (
+                  {ticketsToday.map(({ f, acts, state, reopened }) => (
                     <tr key={f.ticket.id}>
                       <td>
                         <Link to={`/tickets/${f.ticket.id}`} className="mono">
@@ -261,7 +339,15 @@ export function Eod() {
                       </td>
                       <td>{f.ticket.title}</td>
                       <td>{acts.join(', ')}</td>
-                      <td>{state === 'resolved' ? 'Resolved' : state === 'waiting' ? 'Waiting on requester' : 'Open'}</td>
+                      <td>
+                        {state === 'resolved'
+                          ? 'Resolved'
+                          : state === 'waiting'
+                            ? 'Waiting on requester'
+                            : reopened
+                              ? 'Reopened by requester'
+                              : 'Open'}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

@@ -3,7 +3,14 @@ import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useStore } from '../app/store';
 import { isAfterHours } from '../domain/calendar';
-import { SLA_POLICY, clockMs, describeTarget, formatDuration, type Interval, type SlaResult } from '../domain/sla';
+import {
+  SLA_POLICY,
+  clockMs,
+  describeTarget,
+  formatDuration,
+  type Interval,
+  type SlaResult,
+} from '../domain/sla';
 import { stamp } from '../domain/time';
 import { AGENTS, CATEGORY_BY_ID, PRIORITY_LABEL, RESOLUTION_LABEL } from '../domain/types';
 import { Empty, PageHead, Panel, PriorityPill } from '../ui/kit';
@@ -33,12 +40,23 @@ function SlaFacts({ title, r, note }: { title: string; r: SlaResult; note: strin
         <strong>{title}</strong>
         <SlaPill state={r.state} />
       </div>
-      <div className="sla-meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label={`${title}: share of target used`}>
+      <div
+        className="sla-meter"
+        role="meter"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(pct)}
+        aria-label={`${title}: share of target used`}
+      >
         <span className={`fill ${r.state === 'breached' ? 'under' : ''}`} style={{ width: `${pct}%` }} />
       </div>
       <p className="meta">
         {formatDuration(r.elapsedMs)} used of {formatDuration(r.targetMs)}. {note}
-        {r.breachedAt ? ` Target passed ${stamp(r.breachedAt)}.` : r.dueAt && r.state !== 'met' ? ` Due ${stamp(r.dueAt)} if nothing pauses it.` : ''}
+        {r.breachedAt
+          ? ` Target passed ${stamp(r.breachedAt)}.`
+          : r.dueAt && r.state !== 'met'
+            ? ` Due ${stamp(r.dueAt)} if nothing pauses it.`
+            : ''}
       </p>
     </div>
   );
@@ -56,7 +74,9 @@ export function TicketDetail() {
       const end = Math.min(b ?? dataset.asOf, dataset.asOf);
       return { kind, a, end, open: b === null, ms: clockMs(cal, clock, a, end), wall: end - a };
     };
-    return [...f.lc.running.map((i) => seg('run', i)), ...f.lc.paused.map((i) => seg('pause', i))].sort((x, y) => x.a - y.a);
+    return [...f.lc.running.map((i) => seg('run', i)), ...f.lc.paused.map((i) => seg('pause', i))].sort(
+      (x, y) => x.a - y.a,
+    );
   }, [f, cal, dataset.asOf]);
 
   if (!f)
@@ -82,7 +102,10 @@ export function TicketDetail() {
           <ArrowLeftIcon aria-hidden="true" /> All tickets
         </Link>
       </p>
-      <PageHead title={`${t.id}: ${t.title}`} lede={`${CATEGORY_BY_ID[t.category].label}, ${t.department}, ${t.location}`} />
+      <PageHead
+        title={`${t.id}: ${t.title}`}
+        lede={`${CATEGORY_BY_ID[t.category].label}, ${t.department}, ${t.location}`}
+      />
 
       <div className="grid grid-2">
         <Panel title="Ticket">
@@ -96,7 +119,15 @@ export function TicketDetail() {
               {t.requester}, {t.department}
             </dd>
             <dt>Channel</dt>
-            <dd>{t.channel === 'walkup' ? 'Walk-up' : t.channel === 'remote' ? 'Remote session' : t.channel === 'chat' ? 'Chat' : 'Email'}</dd>
+            <dd>
+              {t.channel === 'walkup'
+                ? 'Walk-up'
+                : t.channel === 'remote'
+                  ? 'Remote session'
+                  : t.channel === 'chat'
+                    ? 'Chat'
+                    : 'Email'}
+            </dd>
             <dt>Assignee</dt>
             <dd>{who(t.assignee)}</dd>
             <dt>Opened</dt>
@@ -110,29 +141,59 @@ export function TicketDetail() {
             </dd>
             <dt>First contact fix</dt>
             <dd>
-              {CATEGORY_BY_ID[t.category].type === 'request' ? 'Not counted (service request)' : f.fcr === null ? 'Not decided yet' : f.fcr ? 'Yes' : 'No'}
+              {CATEGORY_BY_ID[t.category].type === 'request'
+                ? 'Not counted (service request)'
+                : f.fcr === null
+                  ? 'Not decided yet'
+                  : f.fcr
+                    ? 'Yes'
+                    : 'No'}
             </dd>
             <dt>Outcome</dt>
-            <dd>{t.resolution ? `${RESOLUTION_LABEL[t.resolution.code]}: ${t.resolution.note}` : 'Still open'}</dd>
+            <dd>
+              {t.resolution ? `${RESOLUTION_LABEL[t.resolution.code]}: ${t.resolution.note}` : 'Still open'}
+            </dd>
             <dt>Hands-on time</dt>
             <dd>{t.workMinutes} minutes</dd>
           </dl>
         </Panel>
 
-        <Panel title="SLA clocks" sub={clock === '24x7' ? 'Critical tickets run on a 24 hour clock.' : 'Clinic hours only: Mon to Fri 8:00 to 18:00, Sat 8:00 to 12:00, holidays closed.'}>
+        <Panel
+          title="SLA clocks"
+          sub={
+            clock === '24x7'
+              ? 'Critical tickets run on a 24 hour clock.'
+              : 'Clinic hours only: Mon to Fri 8:00 to 18:00, Sat 8:00 to 12:00, holidays closed.'
+          }
+        >
           <div className="stack">
             <SlaFacts title="First response" r={f.response} note="The response clock never pauses." />
-            <SlaFacts title="Resolution" r={f.resolve} note="Paused while waiting on the requester and while resolved before a reopen." />
+            <SlaFacts
+              title="Resolution"
+              r={f.resolve}
+              note="Paused while waiting on the requester and while resolved before a reopen."
+            />
             <div>
               <p className="meta">Where the time went (wall clock, left to right):</p>
-              <div className="clock-segs" role="img" aria-label={segments.map((s) => `${s.kind === 'run' ? 'clock running' : 'paused'} ${formatDuration(s.ms)}`).join(', ')}>
+              <div
+                className="clock-segs"
+                role="img"
+                aria-label={segments
+                  .map((s) => `${s.kind === 'run' ? 'clock running' : 'paused'} ${formatDuration(s.ms)}`)
+                  .join(', ')}
+              >
                 {segments.map((s, i) => (
-                  <span key={i} className={s.kind} style={{ flexGrow: Math.max(0.02, s.wall / totalWall) }} title={`${s.kind === 'run' ? 'Running' : 'Paused'} ${stamp(s.a)} to ${s.open ? 'now' : stamp(s.end)}`} />
+                  <span
+                    key={i}
+                    className={s.kind}
+                    style={{ flexGrow: Math.max(0.02, s.wall / totalWall) }}
+                    title={`${s.kind === 'run' ? 'Running' : 'Paused'} ${stamp(s.a)} to ${s.open ? 'now' : stamp(s.end)}`}
+                  />
                 ))}
               </div>
               <div className="chart-legend">
                 <span className="key">
-                  <i aria-hidden="true" /> Clock running
+                  <i className="run" aria-hidden="true" /> Clock running
                 </span>
                 <span className="key">
                   <i className="paused" aria-hidden="true" /> Paused

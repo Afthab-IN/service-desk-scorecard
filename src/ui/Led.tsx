@@ -87,7 +87,15 @@ export interface LedProps {
   className?: string;
 }
 
-export function Led({ value, label, digits = 0, tone = 'led', power = false, delay = 0, className = '' }: LedProps) {
+export function Led({
+  value,
+  label,
+  digits = 0,
+  tone = 'led',
+  power = false,
+  delay = 0,
+  className = '',
+}: LedProps) {
   const cells = cellsFor(value ?? '--', digits);
   let x = 0;
   const parts: { x: number; c: Cell }[] = [];
@@ -98,14 +106,23 @@ export function Led({ value, label, digits = 0, tone = 'led', power = false, del
   const width = x + 8; // room for the slant
   const style = { '--led-delay': `${delay}s` } as CSSProperties;
   return (
-    <span className={`led tone-${tone} ${power ? 'power' : ''} ${className}`} style={style} role="img" aria-label={label}>
-      <svg viewBox={`-4 0 ${width} ${H}`} width={`${width / H}em`} height="1em" aria-hidden="true" focusable="false">
+    <span
+      className={`led tone-${tone} ${power ? 'power' : ''} ${className}`}
+      style={style}
+      role="img"
+      aria-label={label}
+    >
+      <svg
+        viewBox={`-4 0 ${width} ${H}`}
+        width={`${width / H}em`}
+        height="1em"
+        aria-hidden="true"
+        focusable="false"
+      >
         <g transform="skewX(-6) translate(6 0)">
           {parts.map(({ x: px, c }, i) => {
             if (c.kind === 'dot')
-              return (
-                <rect key={i} className="on" x={px + 3} y={BOT - 5} width={T + 1} height={T + 1} />
-              );
+              return <rect key={i} className="on" x={px + 3} y={BOT - 5} width={T + 1} height={T + 1} />;
             if (c.kind === 'colon')
               return (
                 <g key={i} className="on">

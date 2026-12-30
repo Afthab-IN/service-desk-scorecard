@@ -27,7 +27,10 @@ const LOCATION_TOKENS = new Set(LOCATIONS.map((l) => l.toLowerCase()));
 
 /** Phrase-level rewrites applied before splitting. */
 const PHRASES: [RegExp, string][] = [
-  [/\bcan(?:'|’)?t\b|\bcannot\b|\bcan not\b|\bunable to\b|\bwon(?:'|’)?t\b|\bdoesn(?:'|’)?t\b|\bisn(?:'|’)?t\b/g, ' cannot '],
+  [
+    /\bcan(?:'|’)?t\b|\bcannot\b|\bcan not\b|\bunable to\b|\bwon(?:'|’)?t\b|\bdoesn(?:'|’)?t\b|\bisn(?:'|’)?t\b/g,
+    ' cannot ',
+  ],
   [/\blog(?:ging)? ?in\b|\bsign(?:ing)? ?in\b|\blogon\b|\blog on\b/g, ' login '],
   [/\bwi-?fi\b|\bwireless\b/g, ' wifi '],
   [/\be-?mail\b/g, ' email '],
@@ -129,7 +132,10 @@ export function tokenize(title: string): string[] {
   return out;
 }
 
-export function overlapCoefficient(a: readonly string[], b: readonly string[]): { score: number; shared: number } {
+export function overlapCoefficient(
+  a: readonly string[],
+  b: readonly string[],
+): { score: number; shared: number } {
   if (a.length === 0 || b.length === 0) return { score: 0, shared: 0 };
   const set = new Set(b);
   let shared = 0;
@@ -216,7 +222,8 @@ export function clusterTickets(tickets: readonly Ticket[], opts: ClusterOptions 
   return out;
 }
 
-export type AutomationKind = 'self-service' | 'script' | 'knowledge-article' | 'request-workflow' | 'problem-record';
+export type AutomationKind =
+  'self-service' | 'script' | 'knowledge-article' | 'request-workflow' | 'problem-record';
 
 export const AUTOMATION: Readonly<Record<AutomationKind, { label: string; deflection: number }>> = {
   'self-service': { label: 'Self-service with identity check', deflection: 0.7 },
@@ -261,6 +268,9 @@ function topOf<T>(xs: readonly T[]): { value: T; share: number } | null {
   return { value: best, share: n / xs.length };
 }
 
+/** Longest average hands-on time for a fix a requester or first-line analyst could follow from an article. */
+export const KB_MAX_MINUTES = 20;
+
 /** Picks the automation type for a cluster. Rules run in order; the first match wins. */
 export function suggest(
   category: CategoryId,
@@ -283,7 +293,8 @@ export function suggest(
     return {
       kind: 'request-workflow',
       why: `${Math.round(topResolution.share * 100)}% ended with access granted after an approval.`,
-      suggestion: 'Replace the ticket with a request form that routes to the manager and grants the role on approval.',
+      suggestion:
+        'Replace the ticket with a request form that routes to the manager and grants the role on approval.',
     };
   }
   const selfServ =
@@ -300,7 +311,7 @@ export function suggest(
     return {
       kind: 'script',
       why: `${Math.round(topFix.share * 100)}% were fixed the same way: "${topFix.note}".`,
-      suggestion: `Script "${topFix.note.toLowerCase()}" and push it from the MDM, or run it when monitoring sees the fault.`,
+      suggestion: `Turn that fix into a script, push it from the MDM, and run it automatically when monitoring sees the fault.`,
     };
   }
   if (howToShare >= 0.5) {
@@ -336,7 +347,9 @@ export function recurringIssues(
     const resolved = c.members.filter((t) => t.resolution !== null);
     const topRes = topOf(resolved.map((t) => t.resolution!.code));
     const topFix = topOf(resolved.map((t) => t.resolution!.note));
-    const howTo = resolved.length ? resolved.filter((t) => t.resolution!.code === 'how-to').length / resolved.length : 0;
+    const howTo = resolved.length
+      ? resolved.filter((t) => t.resolution!.code === 'how-to').length / resolved.length
+      : 0;
     const totalWork = c.members.reduce((s, t) => s + t.workMinutes, 0);
     const avgWork = totalWork / c.members.length;
     const fix = { note: topFix?.value ?? '', share: topFix?.share ?? 0 };
@@ -344,7 +357,9 @@ export function recurringIssues(
     const s = suggest(c.category, c.signature, fix, res, howTo);
     const perYear = c.members.length * scale;
     const label =
-      CATEGORY_BY_ID[c.category].type === 'request' ? `${CATEGORY_BY_ID[c.category].label} requests` : representativeTitle(c);
+      CATEGORY_BY_ID[c.category].type === 'request'
+        ? `${CATEGORY_BY_ID[c.category].label} requests`
+        : representativeTitle(c);
     out.push({
       key: `${c.category}:${c.signature.join('+')}`,
       category: c.category,
@@ -358,7 +373,9 @@ export function recurringIssues(
       topFix: fix,
       howToShare: howTo,
       ...s,
-      kbCandidate: s.kind !== 'request-workflow' && (howTo >= 0.3 || fix.share >= 0.5),
+      // A knowledge article helps when the answer is a how-to, or one standard fix short enough to follow from a page.
+      kbCandidate:
+        s.kind !== 'request-workflow' && (howTo >= 0.3 || (fix.share >= 0.6 && avgWork <= KB_MAX_MINUTES)),
       perYear,
       hoursSavedPerYear: (perYear * avgWork * AUTOMATION[s.kind].deflection) / 60,
     });
@@ -389,5 +406,8 @@ function representativeTitle(c: RawCluster): string {
 export function stripLocation(title: string): string {
   let s = title;
   for (const l of LOCATIONS) s = s.replace(new RegExp(`\\s*(?:at|in|for|,|-)?\\s*\\b${l}\\b`, 'g'), '');
-  return s.replace(/\s{2,}/g, ' ').replace(/[\s,:-]+$/, '').trim();
+  return s
+    .replace(/\s{2,}/g, ' ')
+    .replace(/[\s,:-]+$/, '')
+    .trim();
 }

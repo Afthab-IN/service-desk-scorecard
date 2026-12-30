@@ -4,7 +4,15 @@ import { monthPeriod, previousPeriod } from './periods';
 import { deltaText, fmtHours, fmtMinutes, fmtPct, highlights, kpis, verdict, type Kpi } from './report';
 import { at, cal, ticket } from './fixtures.test-helpers';
 
-const k = (over: Partial<Kpi>): Kpi => ({ id: 'x', label: 'X', value: 10, previous: 10, format: 'count', better: 'down', ...over });
+const k = (over: Partial<Kpi>): Kpi => ({
+  id: 'x',
+  label: 'X',
+  value: 10,
+  previous: 10,
+  format: 'count',
+  better: 'down',
+  ...over,
+});
 
 describe('KPI verdicts', () => {
   it('judges direction by what is good for the KPI', () => {
@@ -46,9 +54,27 @@ describe('highlights', () => {
       { category: cat, priority: 'P2' },
     );
   const tickets = [
-    ...Array.from({ length: 10 }, (_, i) => mk(`2026-09-${String(i + 7).padStart(2, '0')}`, 'email', `2026-09-${String(i + 7).padStart(2, '0')} 10:00`)),
-    ...Array.from({ length: 6 }, (_, i) => mk(`2026-10-${String(i + 5).padStart(2, '0')}`, 'vpn', `2026-10-${String(i + 5).padStart(2, '0')} 10:00`)),
-    ...Array.from({ length: 6 }, (_, i) => mk(`2026-10-${String(i + 12).padStart(2, '0')}`, 'vpn', `2026-10-${String(i + 13).padStart(2, '0')} 17:00`)),
+    ...Array.from({ length: 10 }, (_, i) =>
+      mk(
+        `2026-09-${String(i + 7).padStart(2, '0')}`,
+        'email',
+        `2026-09-${String(i + 7).padStart(2, '0')} 10:00`,
+      ),
+    ),
+    ...Array.from({ length: 6 }, (_, i) =>
+      mk(
+        `2026-10-${String(i + 5).padStart(2, '0')}`,
+        'vpn',
+        `2026-10-${String(i + 5).padStart(2, '0')} 10:00`,
+      ),
+    ),
+    ...Array.from({ length: 6 }, (_, i) =>
+      mk(
+        `2026-10-${String(i + 12).padStart(2, '0')}`,
+        'vpn',
+        `2026-10-${String(i + 13).padStart(2, '0')} 17:00`,
+      ),
+    ),
   ];
   const facts = allFacts(cal, tickets, ASOF);
   const oct = monthPeriod(2026, 10);
@@ -57,7 +83,12 @@ describe('highlights', () => {
   const before = scorecard(cal, facts, prev, ASOF);
 
   it('builds sentences from the scorecards with the right numbers', () => {
-    const lines = highlights({ cur, prev: before, categories: byCategory(facts, oct, prev), prevLabel: 'September' });
+    const lines = highlights({
+      cur,
+      prev: before,
+      categories: byCategory(facts, oct, prev),
+      prevLabel: 'September',
+    });
     expect(lines[0]).toBe('12 tickets came in, up 20% on September (10).');
     expect(lines[1]).toBe('VPN moved most: 12 tickets against 0 in September.');
     expect(lines.some((l) => l.startsWith('Resolution SLA was met for'))).toBe(true);
@@ -68,7 +99,9 @@ describe('highlights', () => {
 
   it('says so when nothing came in', () => {
     const empty = scorecard(cal, [], oct, ASOF);
-    expect(highlights({ cur: empty, prev: null, categories: [], prevLabel: 'September' })).toEqual(['No tickets were logged in this period.']);
+    expect(highlights({ cur: empty, prev: null, categories: [], prevLabel: 'September' })).toEqual([
+      'No tickets were logged in this period.',
+    ]);
   });
 
   it('lists ten KPIs with the previous values', () => {

@@ -20,8 +20,8 @@ function Gate({ children }: { children: ReactNode }) {
     return (
       <Empty title="The scorecard could not open its data">
         <p>
-          This browser refused local storage ({error}). Private windows in some browsers block IndexedDB. Try a normal window, or reset
-          the demo data.
+          This browser refused local storage ({error}). Private windows in some browsers block IndexedDB. Try
+          a normal window, or reset the demo data.
         </p>
         <p className="mt">
           <ResetButton />

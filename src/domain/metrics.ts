@@ -342,7 +342,10 @@ function breakdown<K extends string>(
   keys: readonly { key: K; label: string }[],
   keyOf: (t: Ticket) => K,
 ): Breakdown<K>[] {
-  const acc = new Map<K, { count: number; previous: number; times: number[]; met: number; decided: number }>();
+  const acc = new Map<
+    K,
+    { count: number; previous: number; times: number[]; met: number; decided: number }
+  >();
   for (const k of keys) acc.set(k.key, { count: 0, previous: 0, times: [], met: 0, decided: 0 });
   let total = 0;
   for (const f of facts) {
@@ -452,4 +455,3 @@ export function createdByDay(facts: readonly TicketFacts[]): Map<string, number>
   for (const f of facts) m.set(f.day, (m.get(f.day) ?? 0) + 1);
   return m;
 }
-

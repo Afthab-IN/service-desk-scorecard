@@ -22,7 +22,13 @@ function Mark() {
   return (
     <svg className="brand-mark" viewBox="0 0 30 30" aria-hidden="true" focusable="false">
       {Array.from({ length: 9 }, (_, i) => (
-        <circle key={i} cx={5 + (i % 3) * 10} cy={5 + Math.floor(i / 3) * 10} r={3.6} className={lit.has(i) ? '' : 'off'} />
+        <circle
+          key={i}
+          cx={5 + (i % 3) * 10}
+          cy={5 + Math.floor(i / 3) * 10}
+          r={3.6}
+          className={lit.has(i) ? '' : 'off'}
+        />
       ))}
     </svg>
   );
@@ -41,7 +47,12 @@ export function ResetButton({ compact = false }: { compact?: boolean }) {
       <Confirm
         open={open}
         title="Reset demo data?"
-        body={<p>This puts back the Cedarline demo year: tickets, work logs, annotations and automation plans. Anything you imported or edited in this browser goes.</p>}
+        body={
+          <p>
+            This puts back the Cedarline demo year: tickets, work logs, annotations and automation plans.
+            Anything you imported or edited in this browser goes.
+          </p>
+        }
         confirmLabel="Reset everything"
         danger
         onConfirm={() => void run((db) => resetDemo(db), 'Demo data restored.')}
@@ -86,7 +97,11 @@ export function Shell({ children }: { children: ReactNode }) {
             aria-controls="main-nav"
             onClick={() => setMenu((m) => !m)}
           >
-            {menu ? <XIcon weight="bold" aria-hidden="true" /> : <ListIcon weight="bold" aria-hidden="true" />}
+            {menu ? (
+              <XIcon weight="bold" aria-hidden="true" />
+            ) : (
+              <ListIcon weight="bold" aria-hidden="true" />
+            )}
             <span className="sr-only">Menu</span>
           </button>
           <nav aria-label="Main">
@@ -112,8 +127,8 @@ export function Shell({ children }: { children: ReactNode }) {
       <main id="main">{children}</main>
       <footer className="footer">
         <span>
-          Cedarline Health is a fictional outpatient group. Every ticket, person and number here is synthetic. Data stays in this
-          browser.
+          Cedarline Health is a fictional outpatient group. Every ticket, person and number here is synthetic.
+          Data stays in this browser.
         </span>
         <span>
           Built by <a href="https://afthab-in.github.io/">Syed Afthab</a>
@@ -121,9 +136,18 @@ export function Shell({ children }: { children: ReactNode }) {
       </footer>
       <div className="notices" aria-live="polite">
         {notices.map((n) => (
-          <div key={n.id} className={`notice ${n.tone === 'error' ? 'error' : ''}`} role={n.tone === 'error' ? 'alert' : 'status'}>
+          <div
+            key={n.id}
+            className={`notice ${n.tone === 'error' ? 'error' : ''}`}
+            role={n.tone === 'error' ? 'alert' : 'status'}
+          >
             <span>{n.text}</span>
-            <button type="button" className="btn btn-icon btn-small" onClick={() => dismiss(n.id)} aria-label="Dismiss">
+            <button
+              type="button"
+              className="btn btn-icon btn-small"
+              onClick={() => dismiss(n.id)}
+              aria-label="Dismiss"
+            >
               <XIcon weight="bold" aria-hidden="true" />
             </button>
           </div>

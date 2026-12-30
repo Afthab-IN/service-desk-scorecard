@@ -44,7 +44,13 @@ export function quarterPeriod(y: number, q: number): Period {
 }
 
 export function monthPeriod(y: number, m1: number): Period {
-  return make(`${y}-${pad(m1)}`, 'month', `${monthName(m1 - 1, true)} ${y}`, `${y}-${pad(m1)}-01`, lastOfMonth(y, m1));
+  return make(
+    `${y}-${pad(m1)}`,
+    'month',
+    `${monthName(m1 - 1, true)} ${y}`,
+    `${y}-${pad(m1)}-01`,
+    lastOfMonth(y, m1),
+  );
 }
 
 /** Monday to Sunday week. Leadership reports cover the clinic week, Saturday included. */

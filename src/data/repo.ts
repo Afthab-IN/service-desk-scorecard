@@ -81,7 +81,13 @@ export async function importTickets(db: ScorecardDb, tickets: Ticket[], name: st
       if (e.at < first) first = e.at;
       if (e.at > last) last = e.at;
     }
-  const dataset: Dataset = { source: 'import', name, asOf: last, firstDay: dayKey(first), lastDay: dayKey(last) };
+  const dataset: Dataset = {
+    source: 'import',
+    name,
+    asOf: last,
+    firstDay: dayKey(first),
+    lastDay: dayKey(last),
+  };
   await db.transaction('rw', [db.tickets, db.meta], async () => {
     await db.tickets.clear();
     await db.tickets.bulkPut(tickets);
@@ -91,15 +97,33 @@ export async function importTickets(db: ScorecardDb, tickets: Ticket[], name: st
   return dataset;
 }
 
-export async function saveWorkLog(db: ScorecardDb, agent: string, day: string, endpointItems: number, items: string[]): Promise<WorkLog> {
+export async function saveWorkLog(
+  db: ScorecardDb,
+  agent: string,
+  day: string,
+  endpointItems: number,
+  items: string[],
+): Promise<WorkLog> {
   if (!isDayKey(day)) throw new Error(`Not a date: ${day}`);
-  if (!Number.isInteger(endpointItems) || endpointItems < 0 || endpointItems > 999) throw new Error('Endpoint items must be a whole number from 0 to 999.');
-  const log: WorkLog = { key: `${agent}:${day}`, agent, day, endpointItems, items: items.map(cleanItem).filter(Boolean).slice(0, 12) };
+  if (!Number.isInteger(endpointItems) || endpointItems < 0 || endpointItems > 999)
+    throw new Error('Endpoint items must be a whole number from 0 to 999.');
+  const log: WorkLog = {
+    key: `${agent}:${day}`,
+    agent,
+    day,
+    endpointItems,
+    items: items.map(cleanItem).filter(Boolean).slice(0, 12),
+  };
   await db.workLogs.put(log);
   return log;
 }
 
-export async function addAnnotation(db: ScorecardDb, day: string, label: string, kind: AnnotationKind): Promise<Annotation> {
+export async function addAnnotation(
+  db: ScorecardDb,
+  day: string,
+  label: string,
+  kind: AnnotationKind,
+): Promise<Annotation> {
   const text = label.replace(/\s+/g, ' ').trim();
   if (!isDayKey(day)) throw new Error('Pick a date.');
   if (!text) throw new Error('Write a short label.');

@@ -5,7 +5,15 @@ import { useRecurring } from '../app/derived';
 import { useStore } from '../app/store';
 import { AUTOMATION } from '../domain/clusters';
 import { byCategory, scorecard } from '../domain/metrics';
-import { monthPeriod, nextPeriod, parsePeriod, previousPeriod, quarterPeriod, weekPeriod, type Period } from '../domain/periods';
+import {
+  monthPeriod,
+  nextPeriod,
+  parsePeriod,
+  previousPeriod,
+  quarterPeriod,
+  weekPeriod,
+  type Period,
+} from '../domain/periods';
 import { fmtNumber, fmtPct, fmtValue, highlights, kpis } from '../domain/report';
 import { describeTarget, formatDuration } from '../domain/sla';
 import { dayKey, longDay, stamp } from '../domain/time';
@@ -28,7 +36,10 @@ export function Leadership() {
   const [params, setParams] = useSearchParams();
   const parsed = parsePeriod(params.get('p') ?? '');
   const period =
-    parsed && (parsed.kind === 'week' || parsed.kind === 'month' || parsed.kind === 'quarter') && parsed.lastDay >= dataset.firstDay && parsed.firstDay <= dataset.lastDay
+    parsed &&
+    (parsed.kind === 'week' || parsed.kind === 'month' || parsed.kind === 'quarter') &&
+    parsed.lastDay >= dataset.firstDay &&
+    parsed.firstDay <= dataset.lastDay
       ? parsed
       : containing('month', dataset.lastDay);
   const kind = period.kind as Kind;
@@ -37,16 +48,22 @@ export function Leadership() {
   const setP = (p: Period) => setParams(new URLSearchParams({ p: p.id }), { replace: true });
 
   const cur = useMemo(() => scorecard(cal, facts, period, dataset.asOf), [cal, facts, period, dataset.asOf]);
-  const before = useMemo(() => (hasPrev ? scorecard(cal, facts, prev, dataset.asOf) : null), [cal, facts, prev, hasPrev, dataset.asOf]);
+  const before = useMemo(
+    () => (hasPrev ? scorecard(cal, facts, prev, dataset.asOf) : null),
+    [cal, facts, prev, hasPrev, dataset.asOf],
+  );
   const cats = useMemo(() => byCategory(facts, period, prev), [facts, period, prev]);
   const list = kpis(cur, before);
   const lines = highlights({ cur, prev: before, categories: cats, prevLabel: prev.label });
-  const p1s = facts.filter((f) => f.ticket.priority === 'P1' && f.created >= period.start && f.created < period.end);
+  const p1s = facts.filter(
+    (f) => f.ticket.priority === 'P1' && f.created >= period.start && f.created < period.end,
+  );
   const recurring = useRecurring();
-  const inPeriod = (ids: string[]) => ids.filter((id) => {
-    const f = facts.find((x) => x.ticket.id === id);
-    return f && f.created >= period.start && f.created < period.end;
-  }).length;
+  const inPeriod = (ids: string[]) =>
+    ids.filter((id) => {
+      const f = facts.find((x) => x.ticket.id === id);
+      return f && f.created >= period.start && f.created < period.end;
+    }).length;
   const topRecurring = recurring.filter((r) => plans[r.key] !== 'dismissed').slice(0, 5);
   const events = annotations.filter((a) => a.day >= period.firstDay && a.day <= period.lastDay);
   const partial = period.end > dataset.asOf;
@@ -55,17 +72,33 @@ export function Leadership() {
   return (
     <>
       <div className="no-print">
-        <PageHead title="Reports" lede="A one-page report for leadership. It prints cleanly or saves as PDF." />
+        <PageHead
+          title="Reports"
+          lede="A one-page report for leadership. It prints cleanly or saves as PDF."
+        />
         <ReportTabs />
         <div className="filters" role="group" aria-label="Report period">
           <div className="seg">
             {(['week', 'month', 'quarter'] as Kind[]).map((k) => (
-              <button key={k} type="button" aria-pressed={kind === k} onClick={() => setP(containing(k, period.lastDay < dataset.lastDay ? period.lastDay : dataset.lastDay))}>
+              <button
+                key={k}
+                type="button"
+                aria-pressed={kind === k}
+                onClick={() =>
+                  setP(containing(k, period.lastDay < dataset.lastDay ? period.lastDay : dataset.lastDay))
+                }
+              >
                 {k === 'week' ? 'Weekly' : k === 'month' ? 'Monthly' : 'Quarterly'}
               </button>
             ))}
           </div>
-          <button type="button" className="btn btn-icon" aria-label={`Previous: ${prev.label}`} disabled={!hasPrev} onClick={() => setP(prev)}>
+          <button
+            type="button"
+            className="btn btn-icon"
+            aria-label={`Previous: ${prev.label}`}
+            disabled={!hasPrev}
+            onClick={() => setP(prev)}
+          >
             <CaretLeftIcon weight="bold" aria-hidden="true" />
           </button>
           <button
@@ -117,7 +150,8 @@ export function Leadership() {
                 <div className="k-label">{k.label}</div>
                 <div className="k-value">{fmtValue(k.value, k.format)}</div>
                 <div className="k-prev">
-                  <Delta kpi={k} prevLabel={prev.label} /> {k.previous !== null ? `was ${fmtValue(k.previous, k.format)}` : ''}
+                  <Delta kpi={k} prevLabel={prev.label} />{' '}
+                  {k.previous !== null ? `was ${fmtValue(k.previous, k.format)}` : ''}
                 </div>
               </div>
             ))}
@@ -180,7 +214,9 @@ export function Leadership() {
                       <td className="num">{fmtNumber(c.count)}</td>
                       <td className="num">{fmtPct(c.share, 0)}</td>
                       <td className="num">{hasPrev ? fmtNumber(c.previous) : 'n/a'}</td>
-                      <td className="num">{c.medianResolveH === null ? 'n/a' : `${c.medianResolveH.toFixed(1)} h`}</td>
+                      <td className="num">
+                        {c.medianResolveH === null ? 'n/a' : `${c.medianResolveH.toFixed(1)} h`}
+                      </td>
                       <td className="num">{fmtPct(c.slaPct)}</td>
                     </tr>
                   ))}
@@ -214,7 +250,13 @@ export function Leadership() {
                       <td>{f.ticket.title}</td>
                       <td>{stamp(f.created)}</td>
                       <td className="num">{f.lc.resolved ? formatDuration(f.resolve.elapsedMs) : 'Open'}</td>
-                      <td>{f.resolve.state === 'met' ? 'Met' : f.resolve.state === 'breached' ? 'Missed' : 'Running'}</td>
+                      <td>
+                        {f.resolve.state === 'met'
+                          ? 'Met'
+                          : f.resolve.state === 'breached'
+                            ? 'Missed'
+                            : 'Running'}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -226,7 +268,8 @@ export function Leadership() {
         <section aria-labelledby="r-backlog">
           <h2 id="r-backlog">Backlog</h2>
           <p>
-            {fmtNumber(cur.backlog.open)} open {partial ? 'now' : 'at the end of the period'}: {cur.backlog.buckets.map((b) => `${b.count} ${b.label.toLowerCase()}`).join(', ')}.
+            {fmtNumber(cur.backlog.open)} open {partial ? 'now' : 'at the end of the period'}:{' '}
+            {cur.backlog.buckets.map((b) => `${b.count} ${b.label.toLowerCase()}`).join(', ')}.
           </p>
           {cur.backlog.oldest.length > 0 && (
             <div className="table-wrap mt">
@@ -248,7 +291,11 @@ export function Leadership() {
                       <td>{o.facts.ticket.title}</td>
                       <td className="num">{Math.floor(o.ageMs / 86_400_000)} days</td>
                       <td>
-                        {o.waiting ? 'Waiting on requester' : o.facts.ticket.escalated ? 'With vendor' : 'Open'}
+                        {o.waiting
+                          ? 'Waiting on requester'
+                          : o.facts.ticket.escalated
+                            ? 'With vendor'
+                            : 'Open'}
                         {o.breached ? ', past SLA' : ''}
                       </td>
                     </tr>
@@ -301,9 +348,9 @@ export function Leadership() {
         )}
 
         <footer className="report-foot">
-          SLA clocks count clinic hours (P1 runs around the clock) and stop while waiting on the requester. Medians and 90th percentiles use
-          linear interpolation. First contact resolution covers incidents only. Snapshot {longDay(dayKey(dataset.asOf))}. Synthetic demo data
-          for a fictional organisation.
+          SLA clocks count clinic hours (P1 runs around the clock) and stop while waiting on the requester.
+          Medians and 90th percentiles use linear interpolation. First contact resolution covers incidents
+          only. Snapshot {longDay(dayKey(dataset.asOf))}. Synthetic demo data for a fictional organisation.
         </footer>
       </article>
     </>

@@ -20,7 +20,13 @@ const KIND_TONE: Record<RecurringIssue['kind'], string> = {
   'problem-record': 'bad',
 };
 
-const PLAN_LABEL: Record<PlanStatus, string> = { planned: 'Planned', done: 'Shipped', dismissed: 'Dismissed' };
+const TOP = 10;
+
+const PLAN_LABEL: Record<PlanStatus, string> = {
+  planned: 'Planned',
+  done: 'Shipped',
+  dismissed: 'Dismissed',
+};
 
 function monthsOf(first: string, last: string): string[] {
   const out: string[] = [];
@@ -45,6 +51,7 @@ export function Recurring() {
   const issues = useRecurring();
   const [cat, setCat] = useState<CategoryId | 'all'>('all');
   const [showDismissed, setShowDismissed] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const months = useMemo(() => monthsOf(dataset.firstDay, dataset.lastDay), [dataset]);
 
   const monthly = useMemo(() => {
@@ -62,7 +69,9 @@ export function Recurring() {
     return m;
   }, [issues, factsById, months]);
 
-  const visible = issues.filter((i) => (cat === 'all' || i.category === cat) && (showDismissed || plans[i.key] !== 'dismissed'));
+  const visible = issues.filter(
+    (i) => (cat === 'all' || i.category === cat) && (showDismissed || plans[i.key] !== 'dismissed'),
+  );
   const live = issues.filter((i) => plans[i.key] !== 'dismissed');
   const totalHours = live.reduce((s, i) => s + i.hoursSavedPerYear, 0);
   const covered = live.reduce((s, i) => s + i.count, 0);
@@ -88,7 +97,21 @@ export function Recurring() {
     download(
       'recurring-issues.csv',
       toCsv(
-        ['rank', 'issue', 'category', 'tickets', 'per_year', 'avg_hands_on_min', 'suggestion_type', 'deflection_pct', 'hours_saved_per_year', 'kb_candidate', 'top_fix', 'suggestion', 'plan'],
+        [
+          'rank',
+          'issue',
+          'category',
+          'tickets',
+          'per_year',
+          'avg_hands_on_min',
+          'suggestion_type',
+          'deflection_pct',
+          'hours_saved_per_year',
+          'kb_candidate',
+          'top_fix',
+          'suggestion',
+          'plan',
+        ],
         rows,
       ),
     );
@@ -117,14 +140,22 @@ export function Recurring() {
           <div className="cell">
             <span className="cell-label">Tickets they cover</span>
             <span className="cell-value">
-              <Led value={((covered / Math.max(1, totalTickets)) * 100).toFixed(0)} label={`${Math.round((covered / Math.max(1, totalTickets)) * 100)} percent of tickets`} digits={3} />
+              <Led
+                value={((covered / Math.max(1, totalTickets)) * 100).toFixed(0)}
+                label={`${Math.round((covered / Math.max(1, totalTickets)) * 100)} percent of tickets`}
+                digits={3}
+              />
               <span className="unit">%</span>
             </span>
           </div>
           <div className="cell">
             <span className="cell-label">Hours a year back</span>
             <span className="cell-value">
-              <Led value={totalHours.toFixed(0)} label={`${Math.round(totalHours)} hours a year`} digits={4} />
+              <Led
+                value={totalHours.toFixed(0)}
+                label={`${Math.round(totalHours)} hours a year`}
+                digits={4}
+              />
               <span className="unit">h</span>
             </span>
           </div>
@@ -155,7 +186,11 @@ export function Recurring() {
             </select>
           </label>
           <label className="key">
-            <input type="checkbox" checked={showDismissed} onChange={(e) => setShowDismissed(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={showDismissed}
+              onChange={(e) => setShowDismissed(e.target.checked)}
+            />
             Show dismissed
           </label>
         </div>
@@ -165,13 +200,17 @@ export function Recurring() {
           </Empty>
         ) : (
           <ol className="rows" aria-label="Recurring issues">
-            {visible.map((i) => {
+            {(showAll ? visible : visible.slice(0, TOP)).map((i) => {
               const plan = plans[i.key];
               const rank = issues.indexOf(i) + 1;
               const counts = monthly.get(i.key) ?? [];
               const recent = [...i.ticketIds].reverse().slice(0, 6);
               return (
-                <li key={i.key} className={`issue ${plan === 'dismissed' ? 'dismissed' : ''}`} data-issue={i.key}>
+                <li
+                  key={i.key}
+                  className={`issue ${plan === 'dismissed' ? 'dismissed' : ''}`}
+                  data-issue={i.key}
+                >
                   <span className="issue-rank" aria-hidden="true">
                     {rank}
                   </span>
@@ -186,28 +225,48 @@ export function Recurring() {
                     <p>{i.why}</p>
                     <p className="suggest">{i.suggestion}</p>
                     <p className="meta mt">
-                      {fmtNumber(i.count)} tickets ({fmtNumber(Math.round(i.perYear))} a year), {Math.round(i.avgWorkMinutes)} minutes hands-on
-                      each. Most common outcome: {RESOLUTION_LABEL[i.topResolution.code].toLowerCase()} ({Math.round(i.topResolution.share * 100)}%).
+                      {fmtNumber(i.count)} tickets ({fmtNumber(Math.round(i.perYear))} a year),{' '}
+                      {Math.round(i.avgWorkMinutes)} minutes hands-on each. Most common outcome:{' '}
+                      {RESOLUTION_LABEL[i.topResolution.code].toLowerCase()} (
+                      {Math.round(i.topResolution.share * 100)}%).
                     </p>
                     <div className="issue-actions">
                       <Sparkline values={counts} label={`Tickets per month: ${counts.join(', ')}`} />
                       {plan !== 'planned' && plan !== 'done' && (
-                        <button type="button" className="btn btn-small" onClick={() => void run((db) => setPlan(db, i.key, 'planned'), 'Added to the plan.')}>
+                        <button
+                          type="button"
+                          className="btn btn-small"
+                          onClick={() =>
+                            void run((db) => setPlan(db, i.key, 'planned'), 'Added to the plan.')
+                          }
+                        >
                           Plan it
                         </button>
                       )}
                       {plan === 'planned' && (
-                        <button type="button" className="btn btn-small" onClick={() => void run((db) => setPlan(db, i.key, 'done'), 'Marked as shipped.')}>
+                        <button
+                          type="button"
+                          className="btn btn-small"
+                          onClick={() => void run((db) => setPlan(db, i.key, 'done'), 'Marked as shipped.')}
+                        >
                           Mark shipped
                         </button>
                       )}
                       {plan !== 'dismissed' && (
-                        <button type="button" className="btn btn-small" onClick={() => void run((db) => setPlan(db, i.key, 'dismissed'))}>
+                        <button
+                          type="button"
+                          className="btn btn-small"
+                          onClick={() => void run((db) => setPlan(db, i.key, 'dismissed'))}
+                        >
                           Dismiss
                         </button>
                       )}
                       {plan && (
-                        <button type="button" className="btn btn-small" onClick={() => void run((db) => setPlan(db, i.key, null))}>
+                        <button
+                          type="button"
+                          className="btn btn-small"
+                          onClick={() => void run((db) => setPlan(db, i.key, null))}
+                        >
                           Undo
                         </button>
                       )}
@@ -230,7 +289,11 @@ export function Recurring() {
                     </details>
                   </div>
                   <div className="issue-figure">
-                    <Led value={i.hoursSavedPerYear.toFixed(0)} label={`${Math.round(i.hoursSavedPerYear)} hours a year`} digits={3} />
+                    <Led
+                      value={i.hoursSavedPerYear.toFixed(0)}
+                      label={`${Math.round(i.hoursSavedPerYear)} hours a year`}
+                      digits={3}
+                    />
                     <small>hours a year back</small>
                     <small>at {Math.round(AUTOMATION[i.kind].deflection * 100)}% deflection</small>
                   </div>
@@ -239,13 +302,26 @@ export function Recurring() {
             })}
           </ol>
         )}
+        {visible.length > TOP && (
+          <p className="mt">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setShowAll((s) => !s)}
+              aria-expanded={showAll}
+            >
+              {showAll ? `Show the top ${TOP} only` : `Show all ${visible.length}`}
+            </button>
+          </p>
+        )}
       </Panel>
 
       <div className="callout mt">
-        How it works: titles are reduced to keywords (synonyms folded, place names, numbers and names removed), and tickets in the same
-        category join a group when they share most of its keywords. Hours saved = tickets a year x average hands-on minutes x the share
-        that kind of fix usually removes (self-service 70%, scripted fix 80%, request workflow 50%, knowledge article 40%, problem
-        record 30%). Details on <Link to="/method">Method and data</Link>.
+        How it works: titles are reduced to keywords (synonyms folded, place names, numbers and names
+        removed), and tickets in the same category join a group when they share most of its keywords. Hours
+        saved = tickets a year x average hands-on minutes x the share that kind of fix usually removes
+        (self-service 70%, scripted fix 80%, request workflow 50%, knowledge article 40%, problem record 30%).
+        Details on <Link to="/method">Method and data</Link>.
       </div>
     </>
   );

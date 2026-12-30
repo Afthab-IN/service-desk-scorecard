@@ -187,14 +187,17 @@ export function hours(ms: number): number {
   return ms / HOUR;
 }
 
-/** "2h 05m", "45m", "3d 4h" (d = 10 business hours is not assumed; days are only used above 48h). */
+/**
+ * "45m", "2h 05m", "50h". Never days: SLA clocks count clinic hours, so a "day" would be ambiguous
+ * (24 wall-clock hours or one 10 hour clinic day).
+ */
 export function formatDuration(ms: number): string {
   const totalMin = Math.round(ms / MINUTE);
   if (totalMin < 60) return `${totalMin}m`;
   const h = Math.floor(totalMin / 60);
   const m = totalMin % 60;
   if (h < 48) return `${h}h ${String(m).padStart(2, '0')}m`;
-  return `${Math.floor(h / 24)}d ${h % 24}h`;
+  return `${h}h`;
 }
 
 export function describeTarget(p: Priority): string {

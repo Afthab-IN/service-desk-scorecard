@@ -87,13 +87,20 @@ export function buildEodDay(
     day,
     support: worked?.size ?? 0,
     endpointItems: mine.reduce((s, l) => s + l.endpointItems, 0),
-    items: mine.flatMap((l) => l.items).map(cleanItem).filter(Boolean),
+    items: mine
+      .flatMap((l) => l.items)
+      .map(cleanItem)
+      .filter(Boolean),
     closed: cal.holidays.get(day) ?? null,
   };
 }
 
 export function formatEod(d: EodDay): string {
-  const lines = [`*EOD: ${shortDay(d.day)}*`, `- Support: ${d.support}`, `- Endpoint items: ${d.endpointItems}`];
+  const lines = [
+    `*EOD: ${shortDay(d.day)}*`,
+    `- Support: ${d.support}`,
+    `- Endpoint items: ${d.endpointItems}`,
+  ];
   if (d.closed) lines.push(`- Clinics closed: ${d.closed}`);
   for (const item of d.items) {
     const c = cleanItem(item);

@@ -16,7 +16,15 @@ export interface BoardCell {
   foot?: string;
 }
 
-export function Board({ rows, prevLabel, testId }: { rows: BoardCell[][]; prevLabel: string; testId?: string }) {
+export function Board({
+  rows,
+  prevLabel,
+  testId,
+}: {
+  rows: BoardCell[][];
+  prevLabel: string;
+  testId?: string;
+}) {
   let n = 0;
   return (
     <div className="board" data-testid={testId}>
@@ -29,7 +37,13 @@ export function Board({ rows, prevLabel, testId }: { rows: BoardCell[][]; prevLa
               <div key={c.kpi.id} className="cell" data-kpi={c.kpi.id}>
                 <span className="cell-label">{c.label}</span>
                 <span className="cell-value">
-                  <Led value={v} label={v === null ? `${c.label}: no data` : c.spoken(v)} digits={c.digits} power delay={n * 0.04} />
+                  <Led
+                    value={v}
+                    label={v === null ? `${c.label}: no data` : c.spoken(v)}
+                    digits={c.digits}
+                    power
+                    delay={n * 0.04}
+                  />
                   {c.unit && v !== null && (
                     <span className="unit" aria-hidden="true">
                       {c.unit}
@@ -78,7 +92,12 @@ function SlaRow({ p, rate, prev }: { p: Priority; rate: Rate; prev: Rate | null 
         </div>
       </div>
       <div className="sla-figure">
-        <Led value={ledText(pctV, 1)} label={pctV === null ? `${p}: no tickets` : `${fmtPct(pctV)} met`} digits={3} tone={pctV === null ? 'led' : under ? 'bad' : 'led'} />
+        <Led
+          value={ledText(pctV, 1)}
+          label={pctV === null ? `${p}: no tickets` : `${fmtPct(pctV)} met`}
+          digits={3}
+          tone={pctV === null ? 'led' : under ? 'bad' : 'led'}
+        />
         <small>
           {rate.den === 0 ? 'No tickets decided' : `${fmtNumber(rate.num)} of ${fmtNumber(rate.den)} met`}
           {prev && prev.pct !== null ? `, was ${fmtPct(prev.pct)}` : ''}
@@ -102,7 +121,11 @@ export function AgeBars({ backlog, linkOldest = true }: { backlog: Backlog; link
   const max = Math.max(1, ...backlog.buckets.map((b) => b.count));
   return (
     <div data-testid="backlog">
-      <div className="age-bars" role="img" aria-label={`Open tickets by age: ${backlog.buckets.map((b) => `${b.label} ${b.count}`).join(', ')}`}>
+      <div
+        className="age-bars"
+        role="img"
+        aria-label={`Open tickets by age: ${backlog.buckets.map((b) => `${b.label} ${b.count}`).join(', ')}`}
+      >
         {backlog.buckets.map((b, i) => (
           <div key={b.label} className={`col ${i >= 3 ? 'old' : ''}`}>
             <b>{b.count}</b>

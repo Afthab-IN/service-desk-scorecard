@@ -1,4 +1,12 @@
-import { ArrowDownIcon, ArrowUpIcon, CaretLeftIcon, CaretRightIcon, CheckIcon, CopyIcon, MinusIcon } from '@phosphor-icons/react';
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  CaretLeftIcon,
+  CaretRightIcon,
+  CheckIcon,
+  CopyIcon,
+  MinusIcon,
+} from '@phosphor-icons/react';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useStore } from '../app/store';
@@ -15,7 +23,15 @@ import {
 import { deltaText, verdict, type Kpi } from '../domain/report';
 import { Led } from './Led';
 
-export function PageHead({ title, lede, children }: { title: string; lede?: ReactNode; children?: ReactNode }) {
+export function PageHead({
+  title,
+  lede,
+  children,
+}: {
+  title: string;
+  lede?: ReactNode;
+  children?: ReactNode;
+}) {
   useEffect(() => {
     document.title = `${title} | Service Desk Scorecard`;
   }, [title]);
@@ -73,7 +89,8 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 export function Delta({ kpi, prevLabel }: { kpi: Kpi; prevLabel?: string }) {
   const v = verdict(kpi);
   const text = deltaText(kpi);
-  if (v === null || text === null) return <span className="delta">{prevLabel ? `No ${prevLabel} data` : 'No comparison'}</span>;
+  if (v === null || text === null)
+    return <span className="delta">{prevLabel ? `No ${prevLabel} data` : 'No comparison'}</span>;
   const up = kpi.value! > kpi.previous!;
   const Icon = v === 'flat' ? MinusIcon : up ? ArrowUpIcon : ArrowDownIcon;
   const word = v === 'flat' ? 'about level' : v;
@@ -110,7 +127,13 @@ export function usePeriod(defaultKind: 'month' | 'quarter' | 'year' = 'quarter')
   const fallback = containing(defaultKind, last);
   const parsed = parsePeriod(params.get('p') ?? '');
   const period =
-    parsed && parsed.kind !== 'week' && parsed.kind !== 'day' && parsed.lastDay >= first && parsed.firstDay <= last ? parsed : fallback;
+    parsed &&
+    parsed.kind !== 'week' &&
+    parsed.kind !== 'day' &&
+    parsed.lastDay >= first &&
+    parsed.firstDay <= last
+      ? parsed
+      : fallback;
   const set = (p: Period) => {
     const next = new URLSearchParams(params);
     next.set('p', p.id);
@@ -129,7 +152,11 @@ export function PeriodPicker({ period, set, first, last }: ReturnType<typeof use
   ];
   // A scoreboard shows the period as a number: the quarter, the month, or the year.
   const ledValue =
-    period.kind === 'quarter' ? period.id.slice(-1) : period.kind === 'month' ? period.id.slice(5, 7) : period.id;
+    period.kind === 'quarter'
+      ? period.id.slice(-1)
+      : period.kind === 'month'
+        ? period.id.slice(5, 7)
+        : period.id;
   return (
     <div className="period" role="group" aria-label="Period">
       <div className="seg">
@@ -144,14 +171,26 @@ export function PeriodPicker({ period, set, first, last }: ReturnType<typeof use
           </button>
         ))}
       </div>
-      <button type="button" className="btn btn-icon" onClick={() => set(prev)} disabled={prev.lastDay < first} aria-label={`Previous: ${prev.label}`}>
+      <button
+        type="button"
+        className="btn btn-icon"
+        onClick={() => set(prev)}
+        disabled={prev.lastDay < first}
+        aria-label={`Previous: ${prev.label}`}
+      >
         <CaretLeftIcon weight="bold" aria-hidden="true" />
       </button>
       <div className="period-now">
         <Led value={ledValue} label={period.label} tone="ink" />
         <small aria-hidden="true">{period.label}</small>
       </div>
-      <button type="button" className="btn btn-icon" onClick={() => set(next)} disabled={next.firstDay > last} aria-label={`Next: ${next.label}`}>
+      <button
+        type="button"
+        className="btn btn-icon"
+        onClick={() => set(next)}
+        disabled={next.firstDay > last}
+        aria-label={`Next: ${next.label}`}
+      >
         <CaretRightIcon weight="bold" aria-hidden="true" />
       </button>
     </div>
@@ -181,7 +220,15 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
-export function CopyButton({ text, label = 'Copy', className = 'btn btn-primary' }: { text: string; label?: string; className?: string }) {
+export function CopyButton({
+  text,
+  label = 'Copy',
+  className = 'btn btn-primary',
+}: {
+  text: string;
+  label?: string;
+  className?: string;
+}) {
   const [state, setState] = useState<'idle' | 'done' | 'fail'>('idle');
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -197,11 +244,19 @@ export function CopyButton({ text, label = 'Copy', className = 'btn btn-primary'
           timer.current = window.setTimeout(() => setState('idle'), 2200);
         }}
       >
-        {state === 'done' ? <CheckIcon weight="bold" aria-hidden="true" /> : <CopyIcon weight="bold" aria-hidden="true" />}
+        {state === 'done' ? (
+          <CheckIcon weight="bold" aria-hidden="true" />
+        ) : (
+          <CopyIcon weight="bold" aria-hidden="true" />
+        )}
         {state === 'done' ? 'Copied' : label}
       </button>
       <span className="sr-only" role="status">
-        {state === 'done' ? 'Copied to the clipboard' : state === 'fail' ? 'Copy failed: select the text and copy it by hand' : ''}
+        {state === 'done'
+          ? 'Copied to the clipboard'
+          : state === 'fail'
+            ? 'Copy failed: select the text and copy it by hand'
+            : ''}
       </span>
     </>
   );
